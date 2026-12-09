@@ -10,11 +10,7 @@
     });
   }
 
-  var LOGO =
-    '<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">' +
-    '<rect width="32" height="32" rx="8" fill="#131a29" stroke="#2a3966"/>' +
-    '<path d="M5 22 L11 15 L16 19 L22 9 L27 13" fill="none" stroke="#6e96ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<circle cx="22" cy="9" r="2.6" fill="#a0a0a0"/></svg>';
+  var LOGO = '<img class="logo-img" src="assets/img/logo-header.png" width="180" height="48" alt="Crazy Good Indicators">';
 
   function header(active) {
     var a = function (href, key, label, cls) {
@@ -22,7 +18,7 @@
       return '<a href="' + href + '"' + (c ? ' class="' + c + '"' : "") + ">" + label + "</a>";
     };
     return '<header class="site-header"><div class="wrap">' +
-      '<a class="logo" href="index.html">' + LOGO + "<span>" + esc(SITE.brand) + "</span></a>" +
+      '<a class="logo" href="index.html">' + LOGO + "</a>" +
       '<nav class="nav">' + a("index.html#indicators", "indicators", "Indicators") + a("install.html", "install", "Install guide") +
       a("index.html#faq", "faq", "FAQ", "hide-sm") + "</nav></div></header>";
   }
@@ -30,7 +26,7 @@
   function footer() {
     var year = new Date().getFullYear();
     return '<footer class="site-footer"><div class="wrap">' +
-      '<div class="top"><a class="logo" href="index.html">' + LOGO + "<span>" + esc(SITE.brand) + "</span></a>" +
+      '<div class="top"><a class="logo" href="index.html">' + LOGO + "</a>" +
       '<div class="links"><a href="index.html#indicators">Indicators</a><a href="install.html">Install guide</a><a href="index.html#faq">FAQ</a>' +
       (SITE.supportEmail ? '<a href="mailto:' + esc(SITE.supportEmail) + '">Support</a>' : "") + "</div></div>" +
       '<p class="disclaimer"><strong>Risk disclaimer.</strong> Trading futures, forex, stocks and options involves substantial risk of loss and is not suitable for every investor. ' +
