@@ -1,0 +1,153 @@
+// Shared header / footer, product cards, product page and Payhip buttons.
+(function () {
+  "use strict";
+
+  var SITE = window.CG_SITE, PRODUCTS = window.CG_PRODUCTS, PLATFORMS = window.CG_PLATFORMS;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var LOGO =
+    '<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">' +
+    '<rect width="32" height="32" rx="8" fill="#131a29" stroke="#2a3966"/>' +
+    '<path d="M5 22 L11 15 L16 19 L22 9 L27 13" fill="none" stroke="#6e96ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="22" cy="9" r="2.6" fill="#a0a0a0"/></svg>';
+
+  function header(active) {
+    var a = function (href, key, label, cls) {
+      var c = [active === key ? "active" : "", cls || ""].join(" ").trim();
+      return '<a href="' + href + '"' + (c ? ' class="' + c + '"' : "") + ">" + label + "</a>";
+    };
+    return '<header class="site-header"><div class="wrap">' +
+      '<a class="logo" href="index.html">' + LOGO + "<span>" + esc(SITE.brand) + "</span></a>" +
+      '<nav class="nav">' + a("index.html#indicators", "indicators", "Indicators") + a("install.html", "install", "Install guide") +
+      a("index.html#faq", "faq", "FAQ", "hide-sm") + "</nav></div></header>";
+  }
+
+  function footer() {
+    var year = new Date().getFullYear();
+    return '<footer class="site-footer"><div class="wrap">' +
+      '<div class="top"><a class="logo" href="index.html">' + LOGO + "<span>" + esc(SITE.brand) + "</span></a>" +
+      '<div class="links"><a href="index.html#indicators">Indicators</a><a href="install.html">Install guide</a><a href="index.html#faq">FAQ</a>' +
+      (SITE.supportEmail ? '<a href="mailto:' + esc(SITE.supportEmail) + '">Support</a>' : "") + "</div></div>" +
+      '<p class="disclaimer"><strong>Risk disclaimer.</strong> Trading futures, forex, stocks and options involves substantial risk of loss and is not suitable for every investor. ' +
+      "Indicators are analysis tools only; they do not give financial advice, and past performance is not indicative of future results. " +
+      "You are solely responsible for your trading decisions.</p>" +
+      '<p class="disclaimer">TradingView, NinjaTrader, thinkorswim and Quantower are trademarks of their respective owners. ' + esc(SITE.brand) +
+      " is not affiliated with or endorsed by them.</p>" +
+      '<p class="disclaimer">© ' + year + " " + esc(SITE.brand) + ". All rights reserved.</p>" +
+      "</div></footer>";
+  }
+
+  function badges(p) {
+    return '<div class="badges">' + p.platforms.map(function (k) {
+      return '<span class="badge" title="' + esc(PLATFORMS[k].name) + '">' + esc(PLATFORMS[k].short) + "</span>";
+    }).join("") + "</div>";
+  }
+
+  function art(p, big) {
+    return p.image
+      ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' on a chart" loading="lazy">'
+      : '<canvas data-art="' + esc(p.art) + '" aria-label="' + esc(p.name) + ' illustration"></canvas>';
+  }
+
+  function buyButton(code, label) {
+    if (!code) return '<span class="btn btn-disabled">Coming soon</span>';
+    return '<a href="https://payhip.com/b/' + esc(code) + '" class="btn btn-primary payhip-buy-button" data-theme="none" data-product="' +
+      esc(code) + '">' + esc(label || "Buy now") + "</a>";
+  }
+
+  function card(p) {
+    var url = "indicator.html?id=" + encodeURIComponent(p.id);
+    return '<article class="card"><a class="art" href="' + url + '">' + art(p) + "</a>" +
+      '<div class="body"><h3><a href="' + url + '">' + esc(p.name) + "</a></h3><p>" + esc(p.summary) + "</p>" +
+      '<div class="meta">' + badges(p) + (p.price ? '<span class="price">' + esc(p.price) + "</span>" : '<a href="' + url + '">Details →</a>') +
+      "</div></div></article>";
+  }
+
+  // fills the last row of the grid
+  function extraCard() {
+    return '<article class="card card-cta"><div class="body"><div class="eyebrow">Every platform</div>' +
+      "<h3>One purchase, all your charts</h3><p>Each indicator includes every platform version listed on its page, plus free updates. " +
+      "Trade TradingView at home and NinjaTrader or Quantower at the desk with the same tools.</p>" +
+      '<div class="meta"><a class="btn btn-ghost" href="install.html">See the install guide</a></div></div></article>';
+  }
+
+  function loadPayhip() {
+    if (document.querySelector(".payhip-buy-button") && !document.getElementById("payhip-js")) {
+      var s = document.createElement("script");
+      s.id = "payhip-js"; s.src = "https://payhip.com/payhip.js"; s.async = true;
+      document.body.appendChild(s);
+    }
+  }
+
+  function renderProductPage(root) {
+    var id = new URLSearchParams(location.search).get("id");
+    var p = PRODUCTS.filter(function (x) { return x.id === id; })[0];
+    if (!p) {
+      root.innerHTML = '<section><div class="wrap"><h1>Indicator not found</h1><p><a href="index.html#indicators">See all indicators →</a></p></div></section>';
+      return;
+    }
+    document.title = p.name + " · " + SITE.brand;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute("content", p.summary);
+
+    var rows = Object.keys(PLATFORMS).map(function (k) {
+      var ok = p.platforms.indexOf(k) >= 0;
+      return '<div class="platform-row"><span>' + esc(PLATFORMS[k].name) + "</span>" +
+        (ok ? '<span class="ok">Included</span>' : '<span class="no">Not available</span>') + "</div>";
+    }).join("");
+
+    var others = PRODUCTS.filter(function (x) { return x.id !== p.id; }).slice(0, 3).map(card).join("");
+
+    root.innerHTML =
+      '<section class="product-hero"><div class="wrap">' +
+      '<div class="crumbs"><a href="index.html#indicators">Indicators</a> / ' + esc(p.name) + "</div>" +
+      '<div class="product-layout"><div class="product-art">' + art(p, true) + "</div>" +
+      '<div class="product-info"><h1>' + esc(p.name) + '</h1><p class="summary">' + esc(p.summary) + "</p>" +
+      badges(p) +
+      '<div class="buybox" style="margin-top:22px">' + (p.price ? '<span class="price">' + esc(p.price) + "</span>" : "") +
+      buyButton(p.payhip) + "<small>Instant download after checkout · secure payment by Payhip</small></div>" +
+      "</div></div></div></section>" +
+      '<section><div class="wrap two-col"><div><div class="eyebrow">What it does</div><h2 style="font-size:28px;margin:10px 0 20px">Features</h2>' +
+      '<ul class="features">' + p.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" +
+      (p.note ? '<div class="note">' + esc(p.note) + "</div>" : "") + "</div>" +
+      '<div><div class="eyebrow">Platforms</div><h2 style="font-size:28px;margin:10px 0 20px">What you get</h2>' +
+      '<div class="platform-list">' + rows + "</div>" +
+      '<p style="color:var(--muted);margin-top:18px">One purchase includes every platform version listed. See the <a href="install.html">install guide</a>.</p>' +
+      "</div></div></section>" +
+      '<section class="alt"><div class="wrap"><div class="section-head"><div class="eyebrow">More tools</div><h2>You might also like</h2></div>' +
+      '<div class="grid">' + others + "</div></div></section>";
+  }
+
+  function renderBundle(root) {
+    var b = SITE.bundle;
+    if (!b || !b.payhip) { var sec = document.getElementById("bundle-section"); (sec || root).parentNode.removeChild(sec || root); return; }
+    root.innerHTML = '<div class="bundle"><div><div class="eyebrow">Best value</div><h2>' + esc(b.name) + "</h2><p>" + esc(b.blurb) + "</p></div>" +
+      '<div class="buy">' + (b.price ? '<span class="price">' + esc(b.price) + "</span>" : "") + buyButton(b.payhip, "Get the bundle") + "</div></div>";
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var body = document.body, page = body.getAttribute("data-page");
+    body.insertAdjacentHTML("afterbegin", header(page));
+    body.insertAdjacentHTML("beforeend", footer());
+
+    var grid = document.getElementById("product-grid");
+    if (grid) grid.innerHTML = PRODUCTS.map(card).join("") + (PRODUCTS.length % 3 ? extraCard() : "");
+
+    var bundle = document.getElementById("bundle");
+    if (bundle) renderBundle(bundle);
+
+    var prod = document.getElementById("product");
+    if (prod) renderProductPage(prod);
+
+    var tag = document.getElementById("tagline");
+    if (tag) tag.textContent = SITE.tagline;
+
+    if (window.CGArt) window.CGArt.drawAll();
+    loadPayhip();
+  });
+})();

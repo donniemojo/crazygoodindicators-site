@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0e16">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <title>Install guide · Crazy Good Indicators</title>
+  <meta name="description" content="How to install Crazy Good Indicators on TradingView, NinjaTrader 8, thinkorswim and Quantower.">
+</head>
+<body data-page="install">
+  <main>
+    <section class="product-hero">
+      <div class="wrap">
+        <div class="section-head" style="margin-bottom:0">
+          <div class="eyebrow">Install guide</div>
+          <h2>Get set up on your platform</h2>
+          <p>After checkout you'll receive a download with a folder for each platform. Pick yours below.</p>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="wrap install">
+        <div class="box" id="tradingview">
+          <h2>TradingView</h2>
+          <ol>
+            <li>Open the <code>.pine</code> file from the TradingView folder and copy all of its text.</li>
+            <li>On TradingView, open a chart and click <strong>Pine Editor</strong> at the bottom of the screen.</li>
+            <li>Select everything in the editor, paste, then click <strong>Save</strong> and give it a name.</li>
+            <li>Click <strong>Add to chart</strong>. It's now in your Indicators → My scripts list.</li>
+          </ol>
+        </div>
+        <div class="box" id="ninjatrader">
+          <h2>NinjaTrader 8</h2>
+          <ol>
+            <li>Copy the <code>.cs</code> file from the NinjaTrader folder to <code>Documents\NinjaTrader 8\bin\Custom\Indicators\</code>.</li>
+            <li>In NinjaTrader, open <strong>New → NinjaScript Editor</strong> and press <strong>F5</strong> to compile.</li>
+            <li>On a chart, right-click → <strong>Indicators</strong>, find the indicator by name and add it.</li>
+          </ol>
+        </div>
+        <div class="box" id="thinkorswim">
+          <h2>thinkorswim</h2>
+          <ol>
+            <li>Open the <code>.ts</code> file from the thinkorswim folder and copy all of its text.</li>
+            <li>In thinkorswim, open a chart → <strong>Studies → Edit studies → Create</strong>.</li>
+            <li>Delete the sample code, paste, give the study a name and click <strong>OK</strong>.</li>
+            <li>Add the study to your chart and click <strong>Apply</strong>.</li>
+          </ol>
+        </div>
+        <div class="box" id="quantower">
+          <h2>Quantower</h2>
+          <ol>
+            <li>Close Quantower.</li>
+            <li>Copy the <code>.dll</code> file from the Quantower folder to <code>Quantower\Settings\Scripts\Indicators\</code> (inside the folder where Quantower is installed).</li>
+            <li>Start Quantower, open a chart, click <strong>Indicators</strong> and search for the indicator by name.</li>
+            <li>Delta-based indicators need <strong>Volume analysis</strong> data, which Quantower loads automatically for the chart.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="assets/products.js"></script>
+  <script src="assets/art.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>

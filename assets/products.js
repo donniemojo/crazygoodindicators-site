@@ -1,0 +1,159 @@
+// ─────────────────────────────────────────────────────────────────────────────
+//  EDIT THIS FILE to change prices, Payhip links and descriptions.
+//
+//  payhip:  the product code from your Payhip product link.
+//           e.g. for https://payhip.com/b/AbC12 the code is "AbC12".
+//           Leave it "" and the page shows "Coming soon" instead of a buy button.
+//  price:   text shown on the page, e.g. "$49". Leave "" to hide it.
+//  image:   optional screenshot path, e.g. "assets/img/bands.png".
+//           Leave "" to show the built-in illustration.
+//  platforms: any of "tradingview", "ninjatrader", "thinkorswim", "quantower".
+// ─────────────────────────────────────────────────────────────────────────────
+
+window.CG_SITE = {
+  brand: "Crazy Good Indicators",
+  tagline: "Professional trading indicators for TradingView, NinjaTrader, thinkorswim and Quantower.",
+  supportEmail: "",          // e.g. "support@yourdomain.com" — shown in the footer when set
+  bundle: {                  // optional "everything" bundle; leave payhip "" to hide the buy button
+    name: "The Complete Collection",
+    blurb: "All seven indicators on every platform they support, with every future update.",
+    price: "",
+    payhip: ""
+  }
+};
+
+window.CG_PLATFORMS = {
+  tradingview: { name: "TradingView", short: "TV" },
+  ninjatrader: { name: "NinjaTrader 8", short: "NT8" },
+  thinkorswim: { name: "thinkorswim", short: "TOS" },
+  quantower:   { name: "Quantower", short: "QT" }
+};
+
+window.CG_PRODUCTS = [
+  {
+    id: "bands",
+    name: "CrazyGood Bands",
+    art: "bands",
+    price: "",
+    payhip: "",
+    image: "",
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    summary: "Three layers of centred TMA bands drawn as blue and gray ribbons, so stretched price is obvious at a glance.",
+    features: [
+      "Centred triangular moving average with three ATR band layers",
+      "Filled ribbons, lines, or both — upper ribbons blue, lower ribbons gray",
+      "Centre line coloured by slope: up, down or flat",
+      "Optional non-repainting mode that uses closed bars only",
+      "Draw behind the candles so price stays readable"
+    ],
+    note: "A centred average uses future bars, so by default the last bars keep adjusting until they are complete. Turn on Non-repainting for a version that never changes once a bar closes."
+  },
+  {
+    id: "ergodic-bands",
+    name: "CrazyGood Ergodic Bands",
+    art: "ergodic",
+    price: "",
+    payhip: "",
+    image: "",
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    summary: "Blau's Ergodic oscillator wrapped in the Crazy Good band ribbons, with divergences and Pesavento ratio patterns on the oscillator itself.",
+    features: [
+      "Ergodic (double-smoothed TSI) with signal line in a lower panel",
+      "Three TMA band layers around the oscillator to spot momentum extremes",
+      "Regular and hidden divergences, on swing pivots or fixed pivots",
+      "Pesavento Fibonacci ratio lines and confluence dots on the Ergodic",
+      "EXH exhaustion tags and P+M tags where price and momentum confluence line up"
+    ],
+    note: ""
+  },
+  {
+    id: "pesavento-patterns",
+    name: "CrazyGood Pesavento Patterns",
+    art: "pesavento",
+    price: "",
+    payhip: "",
+    image: "",
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    summary: "Modelled on Larry Pesavento's classic study: swings, dotted Fibonacci ratio lines between peaks, and confluence where ratios stack up.",
+    features: [
+      "Swing engine by size (points, ticks, percent or auto ATR) or Gann 1–5 bar",
+      "Ratio lines .382 to 2.618, each with its own switch and colour",
+      "Confluence dots that grow with the number of matching ratios",
+      "Swing size ($) harmonics and HH / LH / HL / LL labels",
+      "Fibonacci forecast levels and a permission layer for strategies"
+    ],
+    note: ""
+  },
+  {
+    id: "rsi-levels",
+    name: "CrazyGood RSI Levels",
+    art: "rsilevels",
+    price: "",
+    payhip: "",
+    image: "",
+    platforms: ["ninjatrader", "thinkorswim", "quantower"],
+    summary: "Static support and resistance from RSI divergences on the 4H, 15m and 5m, drawn on any chart you trade.",
+    features: [
+      "Regular and hidden RSI divergences on three timeframes at once",
+      "A level at the exact high or low where each divergence formed",
+      "Levels stay put and extend right until a bar closes through them",
+      "Break confirmed on the level's own timeframe or on your chart bars",
+      "Per-timeframe colours, widths and show / hide switches"
+    ],
+    note: ""
+  },
+  {
+    id: "delta-bubbles",
+    name: "CrazyGood Delta Bubbles",
+    art: "bubbles",
+    price: "",
+    payhip: "",
+    image: "",
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    summary: "Bubbles on the chart wherever large volume delta hits — see exactly where aggressive buyers and sellers stepped in.",
+    features: [
+      "Delta per price level or per bar",
+      "Bubble size scales with the size of the delta",
+      "Auto threshold that adapts to the market, or a fixed size",
+      "Blue for buying, gray for selling, adjustable opacity",
+      "Uses true bid / ask data where the platform provides it"
+    ],
+    note: "Order-flow accuracy depends on the platform's data: NinjaTrader and Quantower use tick / volume-analysis data, TradingView and thinkorswim use the best estimate their data allows."
+  },
+  {
+    id: "zigzag-swing-delta",
+    name: "CrazyGood ZigZag Swing Delta",
+    art: "zigzag",
+    price: "",
+    payhip: "",
+    image: "",
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    summary: "A clean zigzag of market swings with the volume delta of every swing labelled, so you can see which moves had real participation.",
+    features: [
+      "Zigzag swings with a configurable reversal size",
+      "Cumulative delta labelled on each swing",
+      "Spot swings that move far on weak delta — and the reverse",
+      "Compact label boxes that keep the chart clean",
+      "Works on any chart type and timeframe"
+    ],
+    note: ""
+  },
+  {
+    id: "adaptive-candles",
+    name: "CrazyGood Adaptive Candles",
+    art: "candles",
+    price: "",
+    payhip: "",
+    image: "",
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    summary: "Smoothed, trend-adaptive candles that make the current trend state unmistakable, with the real close still marked.",
+    features: [
+      "Adaptive fast / slow trend engine drives the candle colours",
+      "Draw adaptive candles, or colour your real candles",
+      "Crazy Good blue / gray palette for clear trend states",
+      "White real-close dot with adjustable size",
+      "Optional debug readout of the fast and slow values"
+    ],
+    note: ""
+  }
+];
