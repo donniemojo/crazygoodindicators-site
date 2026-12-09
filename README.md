@@ -36,3 +36,9 @@ instructions, then tick **Enforce HTTPS**.
 - `index.html` — home page and product grid
 - `indicator.html?id=<id>` — one page per indicator, built from `products.js`
 - `install.html` — install guide for each platform
+
+## After editing CSS or JavaScript
+
+Browsers keep old copies of `assets/*.css` / `*.js` for a few minutes. When you change one of
+those files, bump the `?v=` number on its `<link>` / `<script>` tag in every `.html` page
+(e.g. `?v=3` → `?v=4`) so visitors get the new version straight away.
