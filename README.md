@@ -17,6 +17,20 @@ Everything product-related is in **`assets/products.js`**:
 
 You can edit the file directly on github.com (pencil icon) and the site updates within a minute.
 
+## Free guide (lead capture)
+
+`free-guide.html` offers the free PDF course *The Crazy Good Trading System*. Payhip collects each
+visitor's email and delivers the PDF, so there is no form or server to run.
+
+1. In Payhip, create a new digital product, upload the guide PDF and set the price to **$0**
+   (Payhip then asks for an email address instead of payment).
+2. Turn on Payhip's email marketing so free downloads are added to your subscriber list.
+3. Copy the product code from its link (`https://payhip.com/b/XyZ12` → `"XyZ12"`) into
+   `CG_SITE.freeGuide.payhip` in `assets/products.js`.
+
+While the code is empty, the guide page shows "Coming soon" instead of the download button.
+The home page banner and the "Free guide" menu link point to `free-guide.html`.
+
 ## Turn on GitHub Pages
 
 1. Repository **Settings → General → Danger zone → Change visibility → Public**
@@ -36,6 +50,7 @@ instructions, then tick **Enforce HTTPS**.
 - `index.html` — home page and product grid
 - `indicator.html?id=<id>` — one page per indicator, built from `products.js`
 - `install.html` — install guide for each platform
+- `free-guide.html` — free trading guide download page (lead capture via Payhip)
 
 ## After editing CSS or JavaScript
 
