@@ -19,7 +19,8 @@
     };
     return '<header class="site-header"><div class="wrap">' +
       '<a class="logo" href="index.html">' + LOGO + "</a>" +
-      '<nav class="nav">' + a("index.html#indicators", "indicators", "Indicators") + a("install.html", "install", "Install guide") +
+      '<nav class="nav">' + a("index.html#indicators", "indicators", "Indicators") + a("free-guide.html", "guide", "Free guide", "nav-guide") +
+      a("install.html", "install", "Install guide", "hide-sm") +
       a("index.html#faq", "faq", "FAQ", "hide-sm") + "</nav></div></header>";
   }
 
@@ -27,7 +28,7 @@
     var year = new Date().getFullYear();
     return '<footer class="site-footer"><div class="wrap">' +
       '<div class="top"><a class="logo" href="index.html">' + LOGO + "</a>" +
-      '<div class="links"><a href="index.html#indicators">Indicators</a><a href="install.html">Install guide</a><a href="index.html#faq">FAQ</a>' +
+      '<div class="links"><a href="index.html#indicators">Indicators</a><a href="free-guide.html">Free guide</a><a href="install.html">Install guide</a><a href="index.html#faq">FAQ</a>' +
       (SITE.supportEmail ? '<a href="mailto:' + esc(SITE.supportEmail) + '">Support</a>' : "") + "</div></div>" +
       '<p class="disclaimer"><strong>Risk disclaimer.</strong> Trading futures, forex, stocks and options involves substantial risk of loss and is not suitable for every investor. ' +
       "Indicators are analysis tools only; they do not give financial advice, and past performance is not indicative of future results. " +
@@ -139,6 +140,11 @@
 
     var prod = document.getElementById("product");
     if (prod) renderProductPage(prod);
+
+    var guideCode = (SITE.freeGuide && SITE.freeGuide.payhip) || "";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-guide-cta]"), function (el) {
+      el.innerHTML = buyButton(guideCode, el.getAttribute("data-guide-cta"));
+    });
 
     var tag = document.getElementById("tagline");
     if (tag) tag.textContent = SITE.tagline;
