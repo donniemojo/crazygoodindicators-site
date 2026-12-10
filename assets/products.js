@@ -15,7 +15,7 @@ window.CG_SITE = {
   tagline: "Professional trading indicators for TradingView, NinjaTrader, thinkorswim and Quantower.",
   supportEmail: "",          // e.g. "support@yourdomain.com" — shown in the footer when set
   freeGuide: {               // free PDF lead magnet (free-guide.html); a $0 Payhip product collects the email
-    payhip: ""               // e.g. "XyZ12" from https://payhip.com/b/XyZ12 — while empty the page shows "Coming soon"
+    payhip: "7WsnK"          // from https://payhip.com/b/7WsnK — set to "" to show "Coming soon" instead
   },
   bundle: {                  // optional "everything" bundle; leave payhip "" to hide the buy button
     name: "The Complete Collection",
