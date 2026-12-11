@@ -9,6 +9,9 @@
 //           Leave "" to show the built-in illustration.
 //  platforms: any of "tradingview", "ninjatrader", "thinkorswim", "quantower".
 //  free:    true for a $0 Payhip product: shows "Free" and a "Download free" button.
+//  choosePlatform: true when the Payhip product has a version per platform (variants). The button
+//           then opens the Payhip product page so the buyer picks a version, instead of going
+//           straight to checkout (which would use the first version).
 // ─────────────────────────────────────────────────────────────────────────────
 
 window.CG_SITE = {
@@ -167,6 +170,7 @@ window.CG_PRODUCTS = [
     free: true,
     price: "Free",
     payhip: "g7etQ",         // https://payhip.com/b/g7etQ ($0 product)
+    choosePlatform: true,    // Payhip has a version per platform
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
     summary: "Statistical pivot zones around the SAND line, the previous period's volume point of control, showing how far price usually travels each period.",
