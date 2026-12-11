@@ -280,6 +280,26 @@
       tag(ctx, "EXH", s.x(a), s.y(erg[a]) + 18, "#000", C.gold, false);
     },
 
+    quantum: function (ctx) {
+      var bars = series(80, 64), r = range(bars), mid = (r[0] + r[1]) / 2, span = r[1] - r[0];
+      var lv = { mr3: mid + span * 0.46, mr2: mid + span * 0.32, mr1: mid + span * 0.18,
+                 ms1: mid - span * 0.18, ms2: mid - span * 0.32, ms3: mid - span * 0.46 };
+      var s = scale(ctx, bars.length, lv.ms3 - span * 0.04, lv.mr3 + span * 0.04), g = ctx.g, x0 = s.x(8), x1 = ctx.w;
+      var zone = function (a, b, c) { g.fillStyle = c; g.fillRect(x0, s.y(a), x1 - x0, s.y(b) - s.y(a)); };
+      zone(lv.mr3, lv.mr2, "rgba(110,150,255,0.22)"); zone(lv.mr2, lv.mr1, "rgba(65,105,235,0.16)");
+      zone(lv.ms1, lv.ms2, "rgba(160,160,160,0.14)"); zone(lv.ms2, lv.ms3, "rgba(225,225,225,0.18)");
+      candles(ctx, bars, s, { alpha: 0.8 });
+      [["MR3", lv.mr3, C.up], ["MR2", lv.mr2, C.up], ["MR1", lv.mr1, C.up],
+       ["MS1", lv.ms1, "#a0a0a0"], ["MS2", lv.ms2, "#a0a0a0"], ["MS3", lv.ms3, "#a0a0a0"]].forEach(function (l) {
+        var y = s.y(l[1]); seg(ctx, x0, y, x1, y, l[2], 1.4);
+        g.font = "600 11px Inter, system-ui, sans-serif"; g.fillStyle = l[2]; g.textAlign = "right"; g.textBaseline = "bottom";
+        g.fillText(l[0], ctx.w - 8, y - 3);
+      });
+      var ys = s.y(mid); seg(ctx, x0, ys, x1, ys, "#9be22d", 2.6);
+      g.font = "700 11px Inter, system-ui, sans-serif"; g.fillStyle = "#9be22d"; g.textAlign = "right"; g.textBaseline = "bottom";
+      g.fillText("SAND", ctx.w - 8, ys - 3);
+    },
+
     copier: function (ctx) {
       // master trades (top) copied to a follower (middle) and reversed on another (bottom)
       var g = ctx.g, w = ctx.w, h = ctx.h, n = 60, rows = 3, gap = h * 0.04, ph = (h - gap * (rows + 1)) / rows;
