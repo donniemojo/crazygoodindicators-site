@@ -161,6 +161,26 @@ window.CG_PRODUCTS = [
     note: ""
   },
   {
+    id: "quantum-pivots",
+    name: "CrazyGood Quantum Pivots",
+    art: "quantum",
+    free: true,
+    price: "Free",
+    payhip: "",              // the code of the $0 Payhip product, e.g. "AbC12"
+    image: "",
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    summary: "Statistical pivot zones around the SAND line, the previous period's volume point of control, showing how far price usually travels each period.",
+    features: [
+      "SAND line from the previous analysis period's volume point of control",
+      "MR1–MR3 resistance and MS1–MS3 support from the average move plus standard deviations",
+      "Shaded blue resistance zones and gray support zones, or plain lines",
+      "Statistics panel: how often past periods touched or closed beyond each level",
+      "Any analysis timeframe, from intraday sessions to weeks and months",
+      "Alerts when price reaches a level, at most once per day per level"
+    ],
+    note: ""
+  },
+  {
     id: "trade-copier",
     name: "Crazy Good Trade Copier",
     art: "copier",
