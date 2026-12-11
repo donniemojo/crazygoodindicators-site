@@ -166,7 +166,7 @@ window.CG_PRODUCTS = [
     art: "copier",
     free: true,
     price: "Free",
-    payhip: "",              // the code of the $0 Payhip product, e.g. "AbC12"
+    payhip: "UC1L9",         // https://payhip.com/b/UC1L9 ($0 product)
     image: "",
     platforms: ["ninjatrader"],
     summary: "Copy every trade from one master account to as many follower accounts as you like, with ratios, reverse copying and instrument mapping.",
