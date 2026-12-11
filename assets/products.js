@@ -166,7 +166,7 @@ window.CG_PRODUCTS = [
     art: "quantum",
     free: true,
     price: "Free",
-    payhip: "",              // the code of the $0 Payhip product, e.g. "AbC12"
+    payhip: "g7etQ",         // https://payhip.com/b/g7etQ ($0 product)
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
     summary: "Statistical pivot zones around the SAND line, the previous period's volume point of control, showing how far price usually travels each period.",
