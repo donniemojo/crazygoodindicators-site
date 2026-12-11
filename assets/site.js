@@ -53,6 +53,7 @@
 
   function buyButton(code, label) {
     if (!code) return '<span class="btn btn-disabled">Coming soon</span>';
+    // a $0 Payhip product asks for an email address instead of payment
     return '<a href="https://payhip.com/b/' + esc(code) + '" class="btn btn-primary payhip-buy-button" data-theme="none" data-product="' +
       esc(code) + '">' + esc(label || "Buy now") + "</a>";
   }
@@ -107,14 +108,17 @@
       '<div class="product-info"><h1>' + esc(p.name) + '</h1><p class="summary">' + esc(p.summary) + "</p>" +
       badges(p) +
       '<div class="buybox" style="margin-top:22px">' + (p.price ? '<span class="price">' + esc(p.price) + "</span>" : "") +
-      buyButton(p.payhip) + "<small>Instant download after checkout · secure payment by Payhip</small></div>" +
+      buyButton(p.payhip, p.free ? "Download free" : "Buy now") +
+      (p.free ? "<small>Free · enter your email and Payhip sends the download</small></div>"
+              : "<small>Instant download after checkout · secure payment by Payhip</small></div>") +
       "</div></div></div></section>" +
       '<section><div class="wrap two-col"><div><div class="eyebrow">What it does</div><h2 style="font-size:28px;margin:10px 0 20px">Features</h2>' +
       '<ul class="features">' + p.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" +
       (p.note ? '<div class="note">' + esc(p.note) + "</div>" : "") + "</div>" +
       '<div><div class="eyebrow">Platforms</div><h2 style="font-size:28px;margin:10px 0 20px">What you get</h2>' +
       '<div class="platform-list">' + rows + "</div>" +
-      '<p style="color:var(--muted);margin-top:18px">One purchase includes every platform version listed. See the <a href="install.html">install guide</a>.</p>' +
+      '<p style="color:var(--muted);margin-top:18px">' + (p.free ? "Free for every platform listed." : "One purchase includes every platform version listed.") +
+      ' See the <a href="install.html">install guide</a>.</p>' +
       "</div></div></section>" +
       '<section class="alt"><div class="wrap"><div class="section-head"><div class="eyebrow">More tools</div><h2>You might also like</h2></div>' +
       '<div class="grid">' + others + "</div></div></section>";

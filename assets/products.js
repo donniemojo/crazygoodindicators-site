@@ -8,6 +8,7 @@
 //  image:   optional screenshot path, e.g. "assets/img/bands.png".
 //           Leave "" to show the built-in illustration.
 //  platforms: any of "tradingview", "ninjatrader", "thinkorswim", "quantower".
+//  free:    true for a $0 Payhip product: shows "Free" and a "Download free" button.
 // ─────────────────────────────────────────────────────────────────────────────
 
 window.CG_SITE = {
@@ -158,5 +159,25 @@ window.CG_PRODUCTS = [
       "Optional debug readout of the fast and slow values"
     ],
     note: ""
+  },
+  {
+    id: "trade-copier",
+    name: "Crazy Good Trade Copier",
+    art: "copier",
+    free: true,
+    price: "Free",
+    payhip: "",              // the code of the $0 Payhip product, e.g. "AbC12"
+    image: "",
+    platforms: ["ninjatrader"],
+    summary: "Copy every trade from one master account to as many follower accounts as you like, with ratios, reverse copying and instrument mapping.",
+    features: [
+      "One master account, any number of follower accounts",
+      "Ratio per follower, including negative ratios to copy in reverse",
+      "Map instruments per follower, e.g. NQ on the master to MNQ on a follower",
+      "Daily profit target and loss limit per follower, with auto-flatten",
+      "Flatten All button, and protection against duplicate orders",
+      "Hide closed or blown accounts; settings are saved automatically"
+    ],
+    note: "Copying always starts stopped after a restart: press Start Copying once your connections are up. Test in a Sim account first, and check your prop firm's rules on trade copiers before using one on funded accounts."
   }
 ];
