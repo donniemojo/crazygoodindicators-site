@@ -31,6 +31,12 @@ visitor's email and delivers the PDF, so there is no form or server to run.
 While the code is empty, the guide page shows "Coming soon" instead of the download button.
 The home page banner and the "Free guide" menu link point to `free-guide.html`.
 
+## Free products (Trade Copier)
+
+A product with `free: true` in `assets/products.js` shows **Free** and a **Download free** button.
+Create it in Payhip as a digital product with the price set to **$0** (Payhip then asks for an
+email address instead of payment), and put its product code in that product's `payhip` field.
+
 ## Turn on GitHub Pages
 
 1. Repository **Settings → General → Danger zone → Change visibility → Public**

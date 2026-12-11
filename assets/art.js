@@ -280,6 +280,34 @@
       tag(ctx, "EXH", s.x(a), s.y(erg[a]) + 18, "#000", C.gold, false);
     },
 
+    copier: function (ctx) {
+      // master trades (top) copied to a follower (middle) and reversed on another (bottom)
+      var g = ctx.g, w = ctx.w, h = ctx.h, n = 60, rows = 3, gap = h * 0.04, ph = (h - gap * (rows + 1)) / rows;
+      var px = series(n, 21).map(function (b) { return b.c; });
+      var lo = Math.min.apply(null, px), hi = Math.max.apply(null, px);
+      var trades = [{ i: 9, long: true }, { i: 24, flat: true }, { i: 33, long: false }, { i: 47, flat: true }];
+      var names = ["MASTER", "FOLLOWER  ×1", "FOLLOWER  ×−1"], cols = [C.white, "#6e96ff", "#bdbdbd"];
+      var xs = function (i) { return w * 0.06 + (i / (n - 1)) * w * 0.88; };
+      for (var r = 0; r < rows; r++) {
+        var top = gap + r * (ph + gap), ys = function (v) { return top + ph * 0.18 + (1 - (v - lo) / (hi - lo)) * ph * 0.7; };
+        g.fillStyle = "rgba(255,255,255,0.04)"; roundRect(g, w * 0.03, top, w * 0.94, ph, 10); g.fill();
+        g.font = "700 11px Inter, system-ui, sans-serif"; g.fillStyle = cols[r]; g.textAlign = "left"; g.textBaseline = "top";
+        g.fillText(names[r], w * 0.05, top + 8);
+        g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 1.6; g.beginPath();
+        px.forEach(function (v, i) { g[i ? "lineTo" : "moveTo"](xs(i), ys(v)); }); g.stroke();
+        trades.forEach(function (t) {
+          var x = xs(t.i), y = ys(px[t.i]);
+          if (t.flat) { g.fillStyle = "#ffffff"; g.fillRect(x - 4, y - 4, 8, 8); return; }
+          var up = r === 2 ? !t.long : t.long;
+          g.fillStyle = up ? "#4169eb" : "#a0a0a0"; g.beginPath();
+          if (up) { g.moveTo(x, y + 4); g.lineTo(x - 7, y + 16); g.lineTo(x + 7, y + 16); }
+          else    { g.moveTo(x, y - 4); g.lineTo(x - 7, y - 16); g.lineTo(x + 7, y - 16); }
+          g.fill();
+          if (r > 0) seg(ctx, x, top - gap, x, top + 4, "rgba(110,150,255,0.6)", 1.2, [3, 3]);
+        });
+      }
+    },
+
     hero: function (ctx) {
       var bars = series(100, 7), set = bandSet(bars, 10, [4.2, 3.5, 2.8, 2.1]);
       var r = range(bars, [set[0].up, set[0].lo]), s = scale(ctx, bars.length, r[0], r[1]), g = ctx.g, rr = rng(3);
