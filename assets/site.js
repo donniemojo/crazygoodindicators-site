@@ -58,6 +58,12 @@
       esc(code) + '">' + esc(label || "Buy now") + "</a>";
   }
 
+  // Opens the Payhip product page itself, where the buyer picks a version (platform).
+  function productPageButton(code, label) {
+    if (!code) return '<span class="btn btn-disabled">Coming soon</span>';
+    return '<a href="https://payhip.com/b/' + esc(code) + '" class="btn btn-primary" target="_blank" rel="noopener">' + esc(label) + "</a>";
+  }
+
   function card(p) {
     var url = "indicator.html?id=" + encodeURIComponent(p.id);
     return '<article class="card"><a class="art" href="' + url + '">' + art(p) + "</a>" +
@@ -108,8 +114,10 @@
       '<div class="product-info"><h1>' + esc(p.name) + '</h1><p class="summary">' + esc(p.summary) + "</p>" +
       badges(p) +
       '<div class="buybox" style="margin-top:22px">' + (p.price ? '<span class="price">' + esc(p.price) + "</span>" : "") +
-      buyButton(p.payhip, p.free ? "Download free" : "Buy now") +
-      (p.free ? "<small>Free · enter your email and Payhip sends the download</small></div>"
+      (p.choosePlatform ? productPageButton(p.payhip, p.free ? "Choose your platform · free" : "Choose your platform")
+                        : buyButton(p.payhip, p.free ? "Download free" : "Buy now")) +
+      (p.choosePlatform ? "<small>Opens Payhip: pick your platform's version, then " + (p.free ? "enter your email for the download" : "check out") + "</small></div>"
+       : p.free ? "<small>Free · enter your email and Payhip sends the download</small></div>"
               : "<small>Instant download after checkout · secure payment by Payhip</small></div>") +
       "</div></div></div></section>" +
       '<section><div class="wrap two-col"><div><div class="eyebrow">What it does</div><h2 style="font-size:28px;margin:10px 0 20px">Features</h2>' +
