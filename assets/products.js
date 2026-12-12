@@ -21,11 +21,11 @@ window.CG_SITE = {
   freeGuide: {               // free PDF lead magnet (free-guide.html); a $0 Payhip product collects the email
     payhip: "7WsnK"          // from https://payhip.com/b/7WsnK — set to "" to show "Coming soon" instead
   },
-  bundle: {                  // optional "everything" bundle; leave payhip "" to hide the buy button
+  bundle: {                  // "everything" bundle; shown when it has a price or a payhip code
     name: "The Complete Collection",
     blurb: "All seven indicators on every platform they support, with every future update.",
-    price: "",
-    payhip: ""
+    price: "$299",
+    payhip: ""               // leave "" to show the bundle with a "Coming soon" button
   }
 };
 
@@ -41,7 +41,7 @@ window.CG_PRODUCTS = [
     id: "bands",
     name: "CrazyGood Bands",
     art: "bands",
-    price: "",
+    price: "$79",
     payhip: "",
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
@@ -59,7 +59,7 @@ window.CG_PRODUCTS = [
     id: "ergodic-bands",
     name: "CrazyGood Ergodic Bands",
     art: "ergodic",
-    price: "",
+    price: "$129",
     payhip: "",
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
@@ -77,7 +77,7 @@ window.CG_PRODUCTS = [
     id: "pesavento-patterns",
     name: "CrazyGood Pesavento Patterns",
     art: "pesavento",
-    price: "",
+    price: "$129",
     payhip: "",
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
@@ -95,7 +95,7 @@ window.CG_PRODUCTS = [
     id: "rsi-levels",
     name: "CrazyGood RSI Levels",
     art: "rsilevels",
-    price: "",
+    price: "$99",
     payhip: "",
     image: "",
     platforms: ["ninjatrader", "thinkorswim", "quantower"],
@@ -113,7 +113,7 @@ window.CG_PRODUCTS = [
     id: "delta-bubbles",
     name: "CrazyGood Delta Bubbles",
     art: "bubbles",
-    price: "",
+    price: "$99",
     payhip: "",
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
@@ -131,7 +131,7 @@ window.CG_PRODUCTS = [
     id: "zigzag-swing-delta",
     name: "CrazyGood ZigZag Swing Delta",
     art: "zigzag",
-    price: "",
+    price: "$79",
     payhip: "",
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
@@ -149,7 +149,7 @@ window.CG_PRODUCTS = [
     id: "adaptive-candles",
     name: "CrazyGood Adaptive Candles",
     art: "candles",
-    price: "",
+    price: "$59",
     payhip: "",
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],

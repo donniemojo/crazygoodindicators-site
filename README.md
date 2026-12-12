@@ -12,7 +12,7 @@ Everything product-related is in **`assets/products.js`**:
 - `price` — e.g. `"$49"`; empty hides it.
 - `image` — path to a real screenshot, e.g. `"assets/img/bands.png"` (put the file in `assets/img/`).
   While it's empty the site shows a built-in illustration.
-- `CG_SITE.bundle` — fill in `payhip` to show the "Complete Collection" box on the home page.
+- `CG_SITE.bundle` — set `price` or `payhip` to show the "Complete Collection" box on the home page (no `payhip` → "Coming soon" button).
 - `CG_SITE.supportEmail` — shows a Support link in the footer.
 
 You can edit the file directly on github.com (pencil icon) and the site updates within a minute.

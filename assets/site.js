@@ -134,7 +134,7 @@
 
   function renderBundle(root) {
     var b = SITE.bundle;
-    if (!b || !b.payhip) { var sec = document.getElementById("bundle-section"); (sec || root).parentNode.removeChild(sec || root); return; }
+    if (!b || (!b.payhip && !b.price)) { var sec = document.getElementById("bundle-section"); (sec || root).parentNode.removeChild(sec || root); return; }
     root.innerHTML = '<div class="bundle"><div><div class="eyebrow">Best value</div><h2>' + esc(b.name) + "</h2><p>" + esc(b.blurb) + "</p></div>" +
       '<div class="buy">' + (b.price ? '<span class="price">' + esc(b.price) + "</span>" : "") + buyButton(b.payhip, "Get the bundle") + "</div></div>";
   }
