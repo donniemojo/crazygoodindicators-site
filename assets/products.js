@@ -210,7 +210,7 @@ window.CG_PRODUCTS = [
     price: "",
     payhip: "",
     image: "assets/img/drag-bracket.jpg",
-    platforms: ["ninjatrader"],
+    platforms: ["ninjatrader", "quantower"],
     summary: "Click and drag your stop loss and take profits straight out of the position line, TradingView-style, with multiple ATM-style targets and live risk and reward on every line.",
     features: [
       "Drag a stop or target out of your position line, or out of a pending limit or stop entry",
@@ -218,10 +218,11 @@ window.CG_PRODUCTS = [
       "Labels show price, ticks, dollar risk or reward and contracts as you drag",
       "Stops and targets set on a pending entry are sent automatically when it fills, partial fills included",
       "Stops at the same price move together; Shift+click a line to remove it",
-      "Sits alongside Chart Trader: its order flags and X buttons keep working",
+      "Uses the account selected on each chart and follows it when you switch",
+      "Leaves the platform's own order labels and cancel buttons clickable",
       "Optional trade journal: one click connects NinjaTrader and logs your fills, orders and positions"
     ],
-    note: "Don't use it together with an ATM strategy on the same entry, or you'll get two sets of stops and targets. Test on a Sim account first. Save it in your default chart template to have it on every chart."
+    note: "Don't combine it with an ATM strategy (NinjaTrader) or the platform's own SL/TP (Quantower) on the same entry, or you'll get two sets of stops and targets. On Quantower the stop/target pairing is managed by the indicator, so keep Quantower running while brackets are working. Test on a simulation account first, and save it in your default chart template to have it on every chart."
   },
   {
     id: "trade-copier",
