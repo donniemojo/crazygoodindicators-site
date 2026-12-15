@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0e16">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/favicon-64.png" type="image/png">
+  <link rel="stylesheet" href="assets/style.css?v=10">
+  <link rel="stylesheet" href="assets/journal.css?v=1">
+  <title>Admin · Crazy Good Indicators</title>
+</head>
+<body data-page="admin">
+  <main class="jr">
+    <div class="wrap" id="root">
+      <p class="muted">Loading…</p>
+    </div>
+  </main>
+  <script src="assets/products.js?v=12"></script>
+  <script src="assets/site.js?v=11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+  <script src="assets/journal-config.js?v=1"></script>
+  <script src="assets/journal.js?v=1"></script>
+  <script>
+  (function () {
+    "use strict";
+    var J = window.CGJ, sb = J.sb, esc = J.esc, root = document.getElementById("root");
+    var selected = null;          // user id being inspected, or null for everyone
+    var data = { profiles: [], devices: [], positions: [], events: [] };
+
+    J.requireSession(root, function (session) {
+      sb.from("profiles").select("is_admin").eq("id", session.user.id).single().then(function (r) {
+        if (!r.data || !r.data.is_admin) {
+          root.innerHTML = '<div class="jr-box"><h2>Admins only</h2><p class="muted">This account (' + esc(session.user.email) +
+            ') doesn\'t have admin access. <a href="journal.html">Go to your journal</a>.</p></div>';
+          return;
+        }
+        start(session);
+      });
+    });
+
+    function start(session) {
+      root.innerHTML =
+        '<div class="jr-top"><div><div class="eyebrow">Admin</div><h1>All users</h1></div>' +
+        '<div class="who"><span>' + esc(session.user.email) + '</span><a href="journal.html">My journal</a><button id="signout">Sign out</button></div></div>' +
+        '<div class="jr-cards">' +
+          '<div class="jr-card"><div class="k">Users connected</div><div class="v" id="c-users">–</div></div>' +
+          '<div class="jr-card"><div class="k">NinjaTrader online now</div><div class="v" id="c-online">–</div></div>' +
+          '<div class="jr-card"><div class="k">Open positions</div><div class="v" id="c-open">–</div></div>' +
+          '<div class="jr-card"><div class="k">Rejections (24h)</div><div class="v" id="c-rej">–</div></div>' +
+        "</div>" +
+        '<div class="jr-box"><h2>Users <span class="sub">click a user to see only their data</span></h2><div class="jr-scroll" id="users"></div></div>' +
+        '<div class="jr-box"><h2>Live positions <span class="sub" id="pos-sub"></span></h2><div class="jr-scroll" id="positions"></div></div>' +
+        '<div class="jr-box"><h2>Activity <span class="sub" id="ev-sub"></span></h2><div class="jr-filter" id="filter" hidden></div><div class="jr-scroll" id="events"></div></div>' +
+        '<div class="jr-box"><h2>Trades <span class="sub" id="tr-sub"></span></h2><div class="jr-scroll" id="trades"></div></div>' +
+        '<div class="jr-box"><h2>Devices <span class="sub">NinjaTrader installs</span></h2><div class="jr-scroll" id="devices"></div></div>';
+      J.signOutButton(document.getElementById("signout"));
+
+      function load() {
+        var since = new Date(Date.now() - 7 * 86400000).toISOString();
+        Promise.all([
+          sb.from("profiles").select("*").order("created_at", { ascending: false }),
+          sb.from("devices").select("*").order("last_seen", { ascending: false }),
+          sb.from("positions").select("*").order("updated_at", { ascending: false }),
+          sb.from("trade_events").select("*").gte("occurred_at", since).order("occurred_at", { ascending: false }).limit(5000)
+        ]).then(function (r) {
+          data = { profiles: r[0].data || [], devices: r[1].data || [], positions: r[2].data || [], events: r[3].data || [] };
+          render();
+        });
+      }
+
+      function emailFor(uid) {
+        var p = data.profiles.find(function (x) { return x.id === uid; });
+        return p ? p.email : uid.slice(0, 8);
+      }
+
+      function mine(rows) { return selected ? rows.filter(function (x) { return x.user_id === selected; }) : rows; }
+
+      function render() {
+        var dayAgo = Date.now() - 86400000;
+        var open = data.positions.filter(function (p) { return p.side !== "flat"; });
+        var rej = data.events.filter(function (e) { return e.event_type === "order_rejected" && new Date(e.occurred_at) > dayAgo; });
+        var onlineUsers = {};
+        data.devices.forEach(function (d) { if (J.online(d.last_seen)) onlineUsers[d.user_id] = true; });
+
+        document.getElementById("c-users").textContent = data.profiles.filter(function (p) { return p.journal_consent_at; }).length;
+        document.getElementById("c-online").textContent = Object.keys(onlineUsers).length;
+        document.getElementById("c-open").textContent = open.length;
+        var cr = document.getElementById("c-rej"); cr.textContent = rej.length; cr.className = "v" + (rej.length ? " neg" : "");
+
+        // users
+        var today = new Date().toDateString();
+        var trades = J.buildTrades(data.events);
+        document.getElementById("users").innerHTML = "<table><thead><tr><th>User</th><th>NinjaTrader</th><th class=num>Open</th>" +
+          "<th class=num>Unprotected</th><th class=num>Rejections 24h</th><th class=num>Trades today</th><th class=num>P&amp;L today</th>" +
+          "<th>Consent</th><th>Joined</th></tr></thead><tbody>" +
+          data.profiles.map(function (p) {
+            var devs = data.devices.filter(function (d) { return d.user_id === p.id; });
+            var on = devs.some(function (d) { return J.online(d.last_seen); });
+            var pos = open.filter(function (x) { return x.user_id === p.id; });
+            var naked = pos.reduce(function (s, x) { return s + J.unprotected(x); }, 0);
+            var rj = rej.filter(function (e) { return e.user_id === p.id; }).length;
+            var td = trades.filter(function (t) { return t.user_id === p.id && !t.open && new Date(t.closed).toDateString() === today; });
+            var pnl = td.reduce(function (s, t) { return s + t.pnl; }, 0);
+            return '<tr class="click' + (selected === p.id ? " sel" : "") + '" data-uid="' + esc(p.id) + '">' +
+              "<td>" + esc(p.email) + (p.is_admin ? ' <span class="pill">admin</span>' : "") + "</td>" +
+              '<td><span class="dot' + (on ? " on" : "") + '"></span>' + (devs.length ? (on ? "online" : esc(J.ago(devs[0].last_seen))) : "never") + "</td>" +
+              '<td class="num">' + pos.length + '</td><td class="num">' + (naked ? '<span class="pill warn">' + naked + "</span>" : "0") + "</td>" +
+              '<td class="num">' + (rj ? '<span class="pill bad">' + rj + "</span>" : "0") + '</td><td class="num">' + td.length + "</td>" +
+              '<td class="num ' + J.moneyCls(pnl) + '">' + (td.length ? J.money(pnl) : "–") + "</td>" +
+              "<td>" + (p.journal_consent_at ? esc(J.when(p.journal_consent_at)) : '<span class="pill warn">none</span>') + "</td>" +
+              "<td>" + esc(J.when(p.created_at)) + "</td></tr>";
+          }).join("") + "</tbody></table>";
+
+        Array.prototype.forEach.call(document.querySelectorAll("#users tr.click"), function (tr) {
+          tr.addEventListener("click", function () { select(tr.getAttribute("data-uid")); });
+        });
+
+        var who = selected ? "· " + emailFor(selected) : "· everyone";
+        document.getElementById("pos-sub").textContent = who;
+        document.getElementById("ev-sub").textContent = (selected ? "last 7 days " : "last 7 days ") + who;
+        document.getElementById("tr-sub").textContent = "last 7 days, gross " + who;
+        var f = document.getElementById("filter");
+        f.hidden = !selected;
+        f.innerHTML = selected ? "Showing " + esc(emailFor(selected)) + ' <button id="clear">Show everyone</button>' : "";
+        if (selected) document.getElementById("clear").addEventListener("click", function () { select(null); });
+
+        // positions
+        var rows = mine(open);
+        document.getElementById("positions").innerHTML = rows.length
+          ? "<table><thead><tr><th>User</th><th>Instrument</th><th>Side</th><th class=num>Qty</th><th class=num>Avg</th><th>Stops &amp; targets</th><th>Updated</th></tr></thead><tbody>" +
+            rows.map(function (p) {
+              var naked = J.unprotected(p);
+              return "<tr><td>" + esc(emailFor(p.user_id)) + "</td><td>" + esc(p.instrument) + '<span class="bk">' + esc(p.account) + "</span></td>" +
+                "<td>" + J.sideHtml(p.side) + (naked ? ' <span class="pill warn">' + naked + " without stop</span>" : "") + "</td>" +
+                '<td class="num">' + esc(p.quantity) + '</td><td class="num">' + J.price(p.avg_price) + "</td>" +
+                "<td>" + J.bracketsHtml(p) + "</td><td>" + esc(J.ago(p.updated_at)) + "</td></tr>";
+            }).join("") + "</tbody></table>"
+          : '<div class="empty">No open positions.</div>';
+
+        // events
+        var ev = mine(data.events).slice(0, 300);
+        document.getElementById("events").innerHTML = ev.length
+          ? "<table><thead><tr><th>Time</th><th>User</th><th>Event</th><th>Instrument</th><th>Order</th><th class=num>Qty</th><th class=num>Price</th></tr></thead><tbody>" +
+            ev.map(function (e) { return J.eventRow(e, emailFor); }).join("") + "</tbody></table>"
+          : '<div class="empty">No activity in the last 7 days.</div>';
+
+        // trades
+        var tr = mine(trades).slice(0, 300);
+        document.getElementById("trades").innerHTML = tr.length
+          ? "<table><thead><tr><th>Closed</th><th>User</th><th>Instrument</th><th>Side</th><th class=num>Qty</th><th class=num>Entry</th><th class=num>Exit</th><th class=num>P&amp;L</th></tr></thead><tbody>" +
+            tr.map(function (t) {
+              return "<tr><td>" + (t.open ? '<span class="pill">open</span>' : esc(J.when(t.closed))) + "</td><td>" + esc(emailFor(t.user_id)) + "</td>" +
+                "<td>" + esc(t.instrument) + '<span class="bk">' + esc(t.account) + "</span></td><td>" + J.sideHtml(t.side) + "</td>" +
+                '<td class="num">' + t.maxQty + '</td><td class="num">' + J.price(t.entry) + '</td><td class="num">' + J.price(t.exit) + "</td>" +
+                '<td class="num ' + J.moneyCls(t.pnl) + '">' + (t.open && !t.exitQty ? "–" : J.money(t.pnl)) + "</td></tr>";
+            }).join("") + "</tbody></table>"
+          : '<div class="empty">No trades in the last 7 days.</div>';
+
+        // devices
+        var dv = mine(data.devices);
+        document.getElementById("devices").innerHTML = dv.length
+          ? "<table><thead><tr><th>User</th><th>Status</th><th>Computer</th><th>Indicator</th><th>Version</th><th>NinjaTrader</th><th>Last error</th><th>First seen</th></tr></thead><tbody>" +
+            dv.map(function (d) {
+              var on = J.online(d.last_seen);
+              return "<tr><td>" + esc(emailFor(d.user_id)) + '</td><td><span class="dot' + (on ? " on" : "") + '"></span>' + (on ? "online" : esc(J.ago(d.last_seen))) + "</td>" +
+                "<td>" + esc(d.machine_name) + "</td><td>" + esc(d.indicator) + "</td><td>" + esc(d.version) + "</td><td>" + esc(d.nt_version) + "</td>" +
+                "<td>" + (d.last_error ? '<span class="neg">' + esc(d.last_error) + "</span>" : '<span class="faint">none</span>') + "</td>" +
+                "<td>" + esc(J.when(d.created_at)) + "</td></tr>";
+            }).join("") + "</tbody></table>"
+          : '<div class="empty">No devices.</div>';
+      }
+
+      function select(uid) {
+        selected = uid;
+        if (uid) {
+          // Every time an admin opens a user's data, it's recorded.
+          sb.from("admin_access_log").insert({ admin_id: session.user.id, viewed_user: uid, action: "view_user" }).then(function () {});
+        }
+        render();
+      }
+
+      load();
+      J.live("admin", ["positions", "trade_events", "devices", "profiles"], load);
+    }
+  })();
+  </script>
+</body>
+</html>

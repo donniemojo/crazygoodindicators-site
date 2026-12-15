@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0e16">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/favicon-64.png" type="image/png">
+  <link rel="stylesheet" href="assets/style.css?v=10">
+  <link rel="stylesheet" href="assets/journal.css?v=1">
+  <title>Trade journal · Crazy Good Indicators</title>
+</head>
+<body data-page="journal">
+  <main class="jr">
+    <div class="wrap" id="root">
+      <p class="muted">Loading…</p>
+    </div>
+  </main>
+  <script src="assets/products.js?v=12"></script>
+  <script src="assets/site.js?v=11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+  <script src="assets/journal-config.js?v=1"></script>
+  <script src="assets/journal.js?v=1"></script>
+  <script>
+  (function () {
+    "use strict";
+    var J = window.CGJ, sb = J.sb, esc = J.esc, root = document.getElementById("root");
+
+    J.requireSession(root, function (session) {
+      var uid = session.user.id;
+      root.innerHTML =
+        '<div class="jr-top"><div><div class="eyebrow">Trade journal</div><h1>Your trades</h1></div>' +
+        '<div class="who"><span id="conn"></span><span>' + esc(session.user.email) + '</span>' +
+        '<a href="admin.html" id="admin-link" hidden>Admin</a><button id="signout">Sign out</button></div></div>' +
+        '<div class="jr-cards">' +
+          '<div class="jr-card"><div class="k">Today</div><div class="v" id="c-today">–</div></div>' +
+          '<div class="jr-card"><div class="k">Trades today</div><div class="v" id="c-count">–</div></div>' +
+          '<div class="jr-card"><div class="k">Win rate (30 days)</div><div class="v" id="c-win">–</div></div>' +
+          '<div class="jr-card"><div class="k">Net P&amp;L (30 days)</div><div class="v" id="c-net">–</div></div>' +
+        "</div>" +
+        '<div class="jr-box"><h2>Open positions <span class="sub">live</span></h2><div class="jr-scroll" id="positions"></div></div>' +
+        '<div class="jr-box"><h2>Trades <span class="sub">last 30 days · gross, before commissions</span></h2><div class="jr-scroll" id="trades"></div></div>' +
+        '<div class="jr-box"><h2>Activity <span class="sub">orders and fills</span></h2><div class="jr-scroll" id="events"></div></div>';
+      J.signOutButton(document.getElementById("signout"));
+
+      sb.from("profiles").select("is_admin").eq("id", uid).single().then(function (r) {
+        if (r.data && r.data.is_admin) document.getElementById("admin-link").hidden = false;
+      });
+
+      function load() {
+        var since = new Date(Date.now() - 30 * 86400000).toISOString();
+        Promise.all([
+          sb.from("devices").select("*").eq("user_id", uid).order("last_seen", { ascending: false }),
+          sb.from("positions").select("*").eq("user_id", uid).order("updated_at", { ascending: false }),
+          sb.from("trade_events").select("*").eq("user_id", uid).gte("occurred_at", since)
+            .order("occurred_at", { ascending: false }).limit(5000)
+        ]).then(function (r) {
+          var devices = r[0].data || [], positions = r[1].data || [], events = r[2].data || [];
+          renderConn(devices);
+          renderPositions(positions.filter(function (p) { return p.side !== "flat"; }));
+          var trades = J.buildTrades(events);
+          renderStats(J.stats(trades));
+          renderTrades(trades);
+          renderEvents(events.slice(0, 150));
+        });
+      }
+
+      function renderConn(devices) {
+        var on = devices.filter(function (d) { return J.online(d.last_seen); });
+        document.getElementById("conn").innerHTML = devices.length
+          ? '<span class="dot' + (on.length ? " on" : "") + '"></span>' +
+            (on.length ? "NinjaTrader connected" : "NinjaTrader offline · last seen " + esc(J.ago(devices[0].last_seen)))
+          : '<span class="dot"></span>No NinjaTrader connected';
+      }
+
+      function renderStats(s) {
+        var t = document.getElementById("c-today");
+        t.textContent = J.money(s.todayPnl); t.className = "v " + J.moneyCls(s.todayPnl);
+        document.getElementById("c-count").textContent = s.todayCount;
+        document.getElementById("c-win").textContent = s.winRate == null ? "–" : s.winRate + "%";
+        var n = document.getElementById("c-net");
+        n.textContent = J.money(s.netPnl); n.className = "v " + J.moneyCls(s.netPnl);
+      }
+
+      function renderPositions(rows) {
+        var el = document.getElementById("positions");
+        if (!rows.length) { el.innerHTML = '<div class="empty">You\'re flat.</div>'; return; }
+        el.innerHTML = "<table><thead><tr><th>Instrument</th><th>Side</th><th class=num>Qty</th><th class=num>Avg price</th>" +
+          "<th>Stops &amp; targets</th><th>Updated</th></tr></thead><tbody>" +
+          rows.map(function (p) {
+            var naked = J.unprotected(p);
+            return "<tr><td>" + esc(p.instrument) + '<span class="bk">' + esc(p.account) + "</span></td>" +
+              "<td>" + J.sideHtml(p.side) + (naked ? ' <span class="pill warn">' + naked + " without stop</span>" : "") + "</td>" +
+              '<td class="num">' + esc(p.quantity) + '</td><td class="num">' + J.price(p.avg_price) + "</td>" +
+              "<td>" + J.bracketsHtml(p) + "</td><td>" + esc(J.ago(p.updated_at)) + "</td></tr>";
+          }).join("") + "</tbody></table>";
+      }
+
+      function renderTrades(trades) {
+        var el = document.getElementById("trades");
+        if (!trades.length) { el.innerHTML = '<div class="empty">No trades yet. Fills from NinjaTrader will appear here.</div>'; return; }
+        el.innerHTML = "<table><thead><tr><th>Closed</th><th>Instrument</th><th>Side</th><th class=num>Qty</th>" +
+          "<th class=num>Entry</th><th class=num>Exit</th><th class=num>P&amp;L</th><th>Duration</th></tr></thead><tbody>" +
+          trades.map(function (t) {
+            return "<tr><td>" + (t.open ? '<span class="pill">open</span>' : esc(J.when(t.closed))) + "</td>" +
+              "<td>" + esc(t.instrument) + '<span class="bk">' + esc(t.account) + "</span></td>" +
+              "<td>" + J.sideHtml(t.side) + '</td><td class="num">' + t.maxQty + "</td>" +
+              '<td class="num">' + J.price(t.entry) + '</td><td class="num">' + J.price(t.exit) + "</td>" +
+              '<td class="num ' + J.moneyCls(t.pnl) + '">' + (t.open && !t.exitQty ? "–" : J.money(t.pnl)) + "</td>" +
+              "<td>" + (t.open ? "–" : J.duration(new Date(t.closed) - new Date(t.opened))) + "</td></tr>";
+          }).join("") + "</tbody></table>";
+      }
+
+      function renderEvents(events) {
+        var el = document.getElementById("events");
+        if (!events.length) { el.innerHTML = '<div class="empty">No activity yet.</div>'; return; }
+        el.innerHTML = "<table><thead><tr><th>Time</th><th>Event</th><th>Instrument</th><th>Order</th><th class=num>Qty</th><th class=num>Price</th></tr></thead><tbody>" +
+          events.map(function (e) { return J.eventRow(e); }).join("") + "</tbody></table>";
+      }
+
+      load();
+      J.live("journal-" + uid, ["positions", "trade_events", "devices"], load);
+    });
+  })();
+  </script>
+</body>
+</html>

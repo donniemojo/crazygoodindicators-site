@@ -1,0 +1,245 @@
+// Shared code for the trade journal and the admin dashboard.
+(function () {
+  "use strict";
+  var CFG = window.CG_JOURNAL;
+
+  var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.publishableKey, {
+    auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+  });
+
+  // Dollar value of one point per contract, for instruments the indicator didn't report a value for.
+  var POINT = {
+    ES: 50, MES: 5, NQ: 20, MNQ: 2, YM: 5, MYM: 0.5, RTY: 50, M2K: 5,
+    CL: 1000, MCL: 100, QM: 500, NG: 10000, GC: 100, MGC: 10, SI: 5000, SIL: 1000, HG: 25000,
+    ZB: 1000, ZN: 1000, ZF: 1000, ZT: 2000, UB: 1000,
+    "6E": 125000, "6J": 12500000, "6B": 62500, "6A": 100000, "6C": 100000, M6E: 12500
+  };
+
+  function pointValue(instrument, details) {
+    if (details && details.pointValue) return details.pointValue;
+    var root = String(instrument || "").split(" ")[0];
+    return POINT[root] || 1;
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function money(v) {
+    if (v == null || isNaN(v)) return "–";
+    var s = Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (v < 0 ? "-$" : "$") + s;
+  }
+
+  function moneyCls(v) { return v > 0 ? "pos" : v < 0 ? "neg" : "muted"; }
+
+  function price(p) {
+    if (p == null) return "–";
+    return Number(p).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 5 });
+  }
+
+  function when(t) {
+    if (!t) return "–";
+    var d = new Date(t);
+    var today = new Date();
+    var sameDay = d.toDateString() === today.toDateString();
+    return sameDay
+      ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })
+      : d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+
+  function ago(t) {
+    if (!t) return "never";
+    var s = Math.max(0, (Date.now() - new Date(t).getTime()) / 1000);
+    if (s < 60) return Math.round(s) + "s ago";
+    if (s < 3600) return Math.round(s / 60) + "m ago";
+    if (s < 86400) return Math.round(s / 3600) + "h ago";
+    return Math.round(s / 86400) + "d ago";
+  }
+
+  function duration(ms) {
+    var s = Math.round(ms / 1000);
+    if (s < 60) return s + "s";
+    if (s < 3600) return Math.floor(s / 60) + "m " + (s % 60) + "s";
+    return Math.floor(s / 3600) + "h " + Math.floor((s % 3600) / 60) + "m";
+  }
+
+  // A device counts as online if it sent a heartbeat in the last 3 minutes (it sends one every minute).
+  function online(lastSeen) { return lastSeen && (Date.now() - new Date(lastSeen).getTime()) < 180000; }
+
+  function isBuy(action) { return action === "Buy" || action === "BuyToCover"; }
+
+  // Turn fills into round-trip trades (flat -> position -> flat), FIFO, per account + instrument.
+  function buildTrades(events) {
+    var fills = events.filter(function (e) { return e.event_type === "fill" && e.quantity > 0 && e.price != null; })
+      .sort(function (a, b) { return new Date(a.occurred_at) - new Date(b.occurred_at) || a.id - b.id; });
+
+    var books = {}, trades = [];
+    fills.forEach(function (f) {
+      var key = f.user_id + "|" + f.account + "|" + f.instrument;
+      var bk = books[key] || (books[key] = { pos: 0, lots: [], trade: null });
+      var dir = isBuy(f.action) ? 1 : -1;
+      var qty = f.quantity, pv = pointValue(f.instrument, f.details);
+
+      while (qty > 0) {
+        if (bk.pos === 0 || Math.sign(bk.pos) === dir) {
+          if (bk.pos === 0) {
+            bk.trade = {
+              user_id: f.user_id, account: f.account, instrument: f.instrument,
+              side: dir > 0 ? "Long" : "Short", dir: dir, opened: f.occurred_at, closed: null,
+              entryQty: 0, entryValue: 0, exitQty: 0, exitValue: 0, maxQty: 0, pnl: 0, fills: 0, open: true
+            };
+          }
+          bk.lots.push({ q: qty, p: f.price });
+          bk.trade.entryQty += qty; bk.trade.entryValue += qty * f.price;
+          bk.pos += dir * qty;
+          bk.trade.maxQty = Math.max(bk.trade.maxQty, Math.abs(bk.pos));
+          bk.trade.fills++;
+          qty = 0;
+        } else {
+          var lot = bk.lots[0], take = Math.min(lot.q, qty), t = bk.trade;
+          t.pnl += (f.price - lot.p) * take * t.dir * pv;
+          t.exitQty += take; t.exitValue += take * f.price;
+          lot.q -= take; qty -= take; bk.pos += dir * take;
+          if (lot.q === 0) bk.lots.shift();
+          if (bk.pos === 0) {
+            t.fills++; t.closed = f.occurred_at; t.open = false;
+            trades.push(t); bk.trade = null; bk.lots = [];
+          }
+          // any quantity left over reverses the position and opens a new trade on the next loop
+        }
+      }
+    });
+
+    Object.keys(books).forEach(function (k) { if (books[k].trade) trades.push(books[k].trade); });
+    trades.forEach(function (t) {
+      t.entry = t.entryQty ? t.entryValue / t.entryQty : null;
+      t.exit = t.exitQty ? t.exitValue / t.exitQty : null;
+    });
+    return trades.sort(function (a, b) { return new Date(b.closed || b.opened) - new Date(a.closed || a.opened); });
+  }
+
+  function stats(trades) {
+    var today = new Date().toDateString(), closed = trades.filter(function (t) { return !t.open; });
+    var todays = closed.filter(function (t) { return new Date(t.closed).toDateString() === today; });
+    var wins = closed.filter(function (t) { return t.pnl > 0; }).length;
+    return {
+      todayPnl: todays.reduce(function (s, t) { return s + t.pnl; }, 0),
+      todayCount: todays.length,
+      netPnl: closed.reduce(function (s, t) { return s + t.pnl; }, 0),
+      winRate: closed.length ? Math.round(100 * wins / closed.length) : null,
+      count: closed.length
+    };
+  }
+
+  // Positions with contracts that no live stop protects.
+  function unprotected(p) {
+    if (!p || p.side === "flat" || !p.quantity) return 0;
+    var covered = (p.brackets || []).reduce(function (s, b) { return s + (b.stopLive ? (b.qty || 0) : 0); }, 0);
+    return Math.max(0, p.quantity - covered);
+  }
+
+  function bracketsHtml(p) {
+    if (!p.brackets || !p.brackets.length) return '<span class="faint">none</span>';
+    return p.brackets.map(function (b) {
+      return '<span class="bk">#' + b.n + " ×" + b.qty + " · SL <b>" + (b.stop != null ? price(b.stop) : "–") + "</b>" +
+        (b.stop != null && !b.stopLive ? " (on fill)" : "") + " · TP <b>" + (b.target != null ? price(b.target) : "–") + "</b>" +
+        (b.target != null && !b.targetLive ? " (on fill)" : "") + "</span>";
+    }).join("");
+  }
+
+  function sideHtml(side) {
+    var s = String(side || "").toLowerCase();
+    return '<span class="pill ' + (s === "long" ? "long" : s === "short" ? "short" : "") + '">' + esc(side) + "</span>";
+  }
+
+  var EVENT_LABEL = {
+    fill: "Fill", order_submitted: "Order placed", order_changed: "Order moved", order_cancelled: "Order cancelled",
+    order_rejected: "Order rejected", position: "Position", error: "Error", connected: "Connected", disconnected: "Disconnected"
+  };
+
+  function eventRow(e, emailFor) {
+    var px = e.event_type === "fill" ? e.price : (e.stop_price != null ? e.stop_price : e.limit_price);
+    var label = EVENT_LABEL[e.event_type] || e.event_type;
+    var cls = e.event_type === "order_rejected" || e.event_type === "error" ? "pill bad" : e.event_type === "fill" ? "pill long" : "pill";
+    var comment = e.details && e.details.comment ? '<span class="bk neg">' + esc(e.details.comment) + "</span>" : "";
+    return "<tr>" +
+      "<td>" + esc(when(e.occurred_at)) + "</td>" +
+      (emailFor ? "<td>" + esc(emailFor(e.user_id)) + "</td>" : "") +
+      '<td><span class="' + cls + '">' + esc(label) + "</span>" + comment + "</td>" +
+      "<td>" + esc(e.instrument) + '<span class="bk">' + esc(e.account) + "</span></td>" +
+      "<td>" + esc(e.order_name || "") + '<span class="bk">' + esc([e.action, e.order_type].filter(Boolean).join(" ")) + "</span></td>" +
+      '<td class="num">' + (e.quantity != null ? esc(e.quantity) : "–") + "</td>" +
+      '<td class="num">' + price(px) + "</td></tr>";
+  }
+
+  // Shows the email sign-in form until there is a session, then calls onReady(session).
+  function requireSession(root, onReady) {
+    function form() {
+      root.innerHTML =
+        '<form class="jr-box jr-signin" id="jr-signin">' +
+        '<h2 style="margin:0 0 6px">Sign in</h2>' +
+        '<p class="muted" style="margin:0 0 10px">Use the email you connected NinjaTrader with. We\'ll email you a sign-in link.</p>' +
+        '<input type="email" id="jr-email" required autocomplete="email" placeholder="you@example.com">' +
+        '<button class="btn btn-primary" type="submit" id="jr-send">Email me a sign-in link</button>' +
+        '<div id="jr-msg" class="jr-msg" hidden></div>' +
+        '<p class="faint" style="font-size:14px;margin:14px 0 0">Open the link in this same browser. New here? Click <b>Journal: Connect</b> on a chart with CrazyGoodDragBracket first.</p>' +
+        "</form>";
+      var f = document.getElementById("jr-signin"), msg = document.getElementById("jr-msg"), btn = document.getElementById("jr-send");
+      f.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var email = document.getElementById("jr-email").value.trim();
+        btn.disabled = true; btn.textContent = "Sending…";
+        sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: false } })
+          .then(function (r) {
+            msg.hidden = false;
+            if (r.error) {
+              msg.className = "jr-msg err";
+              msg.textContent = /signups not allowed|not found/i.test(r.error.message)
+                ? "No journal found for that email. Connect NinjaTrader first from the chart."
+                : r.error.status === 429 ? "Too many sign-in emails were sent recently. Please wait a few minutes." : r.error.message;
+              btn.disabled = false; btn.textContent = "Email me a sign-in link";
+            } else {
+              msg.className = "jr-msg ok";
+              msg.textContent = "Check your inbox for the sign-in link (open it in this browser).";
+              btn.textContent = "Link sent";
+            }
+          });
+      });
+    }
+
+    var started = false;
+    function go(session) {
+      if (session && !started) { started = true; onReady(session); }
+      if (!session) { started = false; form(); }
+    }
+    sb.auth.getSession().then(function (r) { go(r.data.session); });
+    sb.auth.onAuthStateChange(function (evt, session) {
+      if (evt === "SIGNED_IN" || evt === "SIGNED_OUT") go(session);
+    });
+  }
+
+  function signOutButton(el) {
+    el.addEventListener("click", function () { sb.auth.signOut().then(function () { location.reload(); }); });
+  }
+
+  // Re-run fn shortly after any change to the given tables (debounced).
+  function live(channelName, tables, fn) {
+    var timer = null, ch = sb.channel(channelName);
+    tables.forEach(function (t) {
+      ch.on("postgres_changes", { event: "*", schema: "public", table: t }, function () {
+        clearTimeout(timer); timer = setTimeout(fn, 600);
+      });
+    });
+    ch.subscribe();
+    setInterval(fn, 60000);   // also refresh "online" dots and times every minute
+  }
+
+  window.CGJ = {
+    sb: sb, esc: esc, money: money, moneyCls: moneyCls, price: price, when: when, ago: ago, duration: duration,
+    online: online, buildTrades: buildTrades, stats: stats, unprotected: unprotected, bracketsHtml: bracketsHtml,
+    sideHtml: sideHtml, eventRow: eventRow, requireSession: requireSession, signOutButton: signOutButton, live: live
+  };
+})();
