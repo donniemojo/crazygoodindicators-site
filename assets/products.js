@@ -204,6 +204,26 @@ window.CG_PRODUCTS = [
     note: ""
   },
   {
+    id: "drag-bracket",
+    name: "CrazyGood Drag Bracket",
+    art: "copier",
+    price: "",
+    payhip: "",
+    image: "assets/img/drag-bracket.jpg",
+    platforms: ["ninjatrader"],
+    summary: "Click and drag your stop loss and take profits straight out of the position line, TradingView-style, with multiple ATM-style targets and live risk and reward on every line.",
+    features: [
+      "Drag a stop or target out of your position line, or out of a pending limit or stop entry",
+      "Multiple targets, each paired with its own stop (OCO), with contracts split evenly between them",
+      "Labels show price, ticks, dollar risk or reward and contracts as you drag",
+      "Stops and targets set on a pending entry are sent automatically when it fills, partial fills included",
+      "Stops at the same price move together; Shift+click a line to remove it",
+      "Sits alongside Chart Trader: its order flags and X buttons keep working",
+      "Optional trade journal: one click connects NinjaTrader and logs your fills, orders and positions"
+    ],
+    note: "Don't use it together with an ATM strategy on the same entry, or you'll get two sets of stops and targets. Test on a Sim account first. Save it in your default chart template to have it on every chart."
+  },
+  {
     id: "trade-copier",
     name: "Crazy Good Trade Copier",
     art: "copier",
