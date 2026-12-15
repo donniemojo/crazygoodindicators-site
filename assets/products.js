@@ -207,8 +207,10 @@ window.CG_PRODUCTS = [
     id: "drag-bracket",
     name: "CrazyGood Drag Bracket",
     art: "copier",
-    price: "",
-    payhip: "",
+    free: true,
+    price: "Free",
+    payhip: "nqlJQ",         // https://payhip.com/b/nqlJQ ($0 product)
+    choosePlatform: true,    // Payhip has a version per platform
     image: "assets/img/drag-bracket.jpg",
     platforms: ["ninjatrader", "quantower"],
     summary: "Click and drag your stop loss and take profits straight out of the position line, TradingView-style, with multiple ATM-style targets and live risk and reward on every line.",
