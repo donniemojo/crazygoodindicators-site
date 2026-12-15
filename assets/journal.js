@@ -83,6 +83,24 @@
       var dir = isBuy(f.action) ? 1 : -1;
       var qty = f.quantity, pv = pointValue(f.instrument, f.details);
 
+      // The indicator reports the position just before each fill. If that differs from what the
+      // journal has seen (e.g. the position was opened before reporting started), rebuild it.
+      var before = f.details && typeof f.details.posBefore === "number" ? f.details.posBefore : null;
+      if (before !== null && before !== bk.pos) {
+        bk.lots = []; bk.trade = null; bk.pos = 0;
+        if (before !== 0) {
+          var bdir = before > 0 ? 1 : -1, bq = Math.abs(before), bp = f.details.avgBefore || f.price;
+          bk.trade = {
+            user_id: f.user_id, account: f.account, instrument: f.instrument,
+            side: bdir > 0 ? "Long" : "Short", dir: bdir, opened: null, closed: null,
+            entryQty: bq, entryValue: bq * bp, exitQty: 0, exitValue: 0, maxQty: bq, pnl: 0, fills: 0, open: true,
+            preexisting: true   // entry happened before the journal was connected
+          };
+          bk.lots.push({ q: bq, p: bp });
+          bk.pos = before;
+        }
+      }
+
       while (qty > 0) {
         if (bk.pos === 0 || Math.sign(bk.pos) === dir) {
           if (bk.pos === 0) {

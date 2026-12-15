@@ -20,7 +20,7 @@
   <script src="assets/site.js?v=11"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
   <script src="assets/journal-config.js?v=1"></script>
-  <script src="assets/journal.js?v=1"></script>
+  <script src="assets/journal.js?v=2"></script>
   <script>
   (function () {
     "use strict";
@@ -107,7 +107,8 @@
               "<td>" + J.sideHtml(t.side) + '</td><td class="num">' + t.maxQty + "</td>" +
               '<td class="num">' + J.price(t.entry) + '</td><td class="num">' + J.price(t.exit) + "</td>" +
               '<td class="num ' + J.moneyCls(t.pnl) + '">' + (t.open && !t.exitQty ? "–" : J.money(t.pnl)) + "</td>" +
-              "<td>" + (t.open ? "–" : J.duration(new Date(t.closed) - new Date(t.opened))) + "</td></tr>";
+              "<td>" + (t.open || !t.opened ? "–" : J.duration(new Date(t.closed) - new Date(t.opened))) +
+              (t.preexisting ? '<span class="bk faint">opened before journal</span>' : "") + "</td></tr>";
           }).join("") + "</tbody></table>";
       }
 
