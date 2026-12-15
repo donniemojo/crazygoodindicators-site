@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0e16">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="assets/img/favicon-64.png" type="image/png">
+  <link rel="stylesheet" href="assets/style.css?v=10">
+  <title>Connect NinjaTrader · Crazy Good Indicators</title>
+  <style>
+    .connect { max-width: 560px; }
+    .connect .box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+    .connect label { display: block; font-weight: 600; margin: 0 0 6px; }
+    .connect input[type=email] {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--bg-2); color: var(--text); font: inherit;
+    }
+    .connect input[type=email]:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+    .connect .consent { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0; color: var(--muted); font-size: 15px; }
+    .connect .consent input { margin-top: 5px; }
+    .connect .btn { width: 100%; justify-content: center; cursor: pointer; font: inherit; }
+    .connect .btn[disabled] { opacity: .6; cursor: default; transform: none; }
+    .connect .msg { margin-top: 16px; padding: 14px 16px; border-radius: 10px; font-size: 15px; }
+    .connect .msg.ok  { background: rgba(65,105,235,.14); border: 1px solid rgba(110,150,255,.4); }
+    .connect .msg.err { background: rgba(235,65,65,.12);  border: 1px solid rgba(255,110,110,.4); }
+    .connect .note { color: var(--faint); font-size: 14px; margin-top: 18px; }
+    .connect ul { color: var(--muted); padding-left: 20px; margin: 8px 0 0; }
+  </style>
+</head>
+<body data-page="connect">
+  <main>
+    <section class="product-hero">
+      <div class="wrap">
+        <div class="section-head" style="margin-bottom:0">
+          <div class="eyebrow">Trade journal</div>
+          <h2>Connect NinjaTrader</h2>
+          <p>Sign in once and your trades from Crazy Good indicators are saved to your trade journal automatically.</p>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="wrap connect">
+        <div class="box" id="no-session" hidden>
+          <h2 style="margin-top:0">Start from NinjaTrader</h2>
+          <p style="color:var(--muted)">Open a chart with <strong>CrazyGoodDragBracket</strong> and click <strong>Journal: Connect</strong> in the bottom-left corner of the chart. It opens this page with everything filled in.</p>
+        </div>
+
+        <form class="box" id="connect-form" hidden>
+          <label for="email">Email address</label>
+          <input type="email" id="email" required autocomplete="email" placeholder="you@example.com">
+
+          <div class="consent">
+            <input type="checkbox" id="consent" required>
+            <label for="consent" style="font-weight:400;margin:0">
+              I agree that my trades, orders, positions and connection status from NinjaTrader are sent to
+              Crazy Good Indicators and saved to my journal. Crazy Good Indicators support can view this data
+              to help me if something goes wrong. I can disconnect at any time.
+            </label>
+          </div>
+
+          <button class="btn btn-primary" type="submit" id="send">Email me a sign-in link</button>
+          <div class="msg" id="msg" hidden></div>
+
+          <p class="note">Open the email <strong>on this computer</strong> and click the link. It finishes the
+            connection in NinjaTrader. No password needed.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <script src="assets/products.js?v=12"></script>
+  <script src="assets/site.js?v=11"></script>
+  <script src="assets/journal-config.js?v=1"></script>
+  <script>
+  (function () {
+    "use strict";
+    var CFG = window.CG_JOURNAL;
+    var q = new URLSearchParams(location.search);
+    var port = parseInt(q.get("port"), 10);
+    var challenge = q.get("challenge") || "";
+    var state = q.get("state") || "";
+
+    var valid = CFG.connectPorts.indexOf(port) !== -1
+             && /^[A-Za-z0-9_-]{43}$/.test(challenge)
+             && /^[a-f0-9]{32}$/.test(state);
+
+    var form = document.getElementById("connect-form");
+    if (!valid) { document.getElementById("no-session").hidden = false; return; }
+    form.hidden = false;
+
+    // Keep the handoff details out of the address bar and browser history.
+    history.replaceState(null, "", location.pathname);
+
+    var msg = document.getElementById("msg"), btn = document.getElementById("send");
+    function show(text, ok) { msg.hidden = false; msg.className = "msg " + (ok ? "ok" : "err"); msg.textContent = text; }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = document.getElementById("email").value.trim();
+      if (!document.getElementById("consent").checked) { show("Please tick the box to agree first.", false); return; }
+
+      // The link in the email returns to NinjaTrader on this computer, which holds the matching PKCE secret.
+      var redirect = "http://127.0.0.1:" + port + "/callback?state=" + state + "&consent=1";
+      btn.disabled = true; btn.textContent = "Sending…";
+
+      fetch(CFG.supabaseUrl + "/auth/v1/otp?redirect_to=" + encodeURIComponent(redirect), {
+        method: "POST",
+        headers: { "apikey": CFG.publishableKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email,
+          create_user: true,
+          code_challenge: challenge,
+          code_challenge_method: "s256"
+        })
+      }).then(function (r) {
+        if (r.ok) {
+          show("Sign-in link sent to " + email + ". Open it on this computer to finish connecting NinjaTrader. You can close this page.", true);
+          btn.textContent = "Link sent";
+          return;
+        }
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          var text = (r.status === 429)
+            ? "Too many sign-in emails were sent recently. Please wait a few minutes and try again."
+            : (j.msg || j.error_description || j.message || "Something went wrong (" + r.status + "). Please try again.");
+          show(text, false);
+          btn.disabled = false; btn.textContent = "Email me a sign-in link";
+        });
+      }).catch(function () {
+        show("Couldn't reach the sign-in service. Check your internet connection and try again.", false);
+        btn.disabled = false; btn.textContent = "Email me a sign-in link";
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
