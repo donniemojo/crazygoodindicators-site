@@ -164,6 +164,25 @@ window.CG_PRODUCTS = [
     note: ""
   },
   {
+    id: "volume-zones",
+    name: "CrazyGood Volume Zones",
+    art: "candles",
+    price: "",
+    payhip: "",
+    image: "assets/img/volume-zones.jpg",
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    summary: "Support and resistance zones from high-volume pivots, with an RSI read inside each zone and the session volume profile's high- and low-volume nodes behind them.",
+    features: [
+      "Zones drawn at pivot highs and lows that printed above-average volume",
+      "Breakout, breakdown, retest and flipped-zone signals",
+      "RSI with Bollinger Bands traced inside each active zone",
+      "HVN and LVN zones found from a multi-session volume profile",
+      "Optional profile with POC, value area and buy / sell delta",
+      "Profile width setting so it stays readable on small screens"
+    ],
+    note: "The thinkorswim version draws the zones, signals and its built-in volume profile with POC and value area, with RSI and Bollinger Bands in a lower study; thinkorswim can't draw HVN / LVN zones, delta or the in-zone RSI."
+  },
+  {
     id: "quantum-pivots",
     name: "CrazyGood Quantum Pivots",
     art: "quantum",
