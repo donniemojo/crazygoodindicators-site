@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="assets/img/favicon-64.png" type="image/png">
   <link rel="stylesheet" href="assets/style.css?v=10">
-  <link rel="stylesheet" href="assets/journal.css?v=1">
+  <link rel="stylesheet" href="assets/journal.css?v=2">
   <title>Trade journal · Crazy Good Indicators</title>
 </head>
 <body data-page="journal">
@@ -21,6 +21,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
   <script src="assets/journal-config.js?v=1"></script>
   <script src="assets/journal.js?v=2"></script>
+  <script src="assets/journal-options.js?v=1"></script>
   <script>
   (function () {
     "use strict";
@@ -39,6 +40,7 @@
           '<div class="jr-card"><div class="k">Net P&amp;L (30 days)</div><div class="v" id="c-net">–</div></div>' +
         "</div>" +
         '<div class="jr-box"><h2>Open positions <span class="sub">live</span></h2><div class="jr-scroll" id="positions"></div></div>' +
+        '<div class="jr-box" id="options"></div>' +
         '<div class="jr-box"><h2>Trades <span class="sub">last 30 days · gross, before commissions</span></h2><div class="jr-scroll" id="trades"></div></div>' +
         '<div class="jr-box"><h2>Activity <span class="sub">orders and fills</span></h2><div class="jr-scroll" id="events"></div></div>';
       J.signOutButton(document.getElementById("signout"));
@@ -119,8 +121,10 @@
           events.map(function (e) { return J.eventRow(e); }).join("") + "</tbody></table>";
       }
 
+      var loadOptions = window.CGO.mount(document.getElementById("options"), uid);
       load();
       J.live("journal-" + uid, ["positions", "trade_events", "devices"], load);
+      J.live("journal-opt-" + uid, ["options_positions"], loadOptions);
     });
   })();
   </script>

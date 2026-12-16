@@ -47,3 +47,20 @@
 .jr-filter button { background: none; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 13px; }
 
 @media (max-width: 860px) { .jr-cards { grid-template-columns: repeat(2, 1fr); } }
+
+/* Options */
+.jr-mini { background: none; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 13px; margin-right: 6px; }
+.jr-mini:hover { background: var(--panel-2); }
+.jr-mini.danger { color: #ff6b6b; border-color: rgba(255,107,107,.5); }
+.jr-box h2 .jr-mini { margin-left: auto; margin-right: 0; }
+.op-form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 14px; margin: 4px 0 18px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); }
+.op-form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.op-form input, .op-form select, .op-exit { padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 15px; width: 100%; box-sizing: border-box; }
+.op-exit { width: 96px; padding: 4px 8px; font-size: 14px; margin-right: 6px; }
+.op-actions { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.op-actions .btn { cursor: pointer; font: inherit; }
+.op-form .jr-msg { grid-column: 1 / -1; margin: 0; }
+.op-sum { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+.op-sum:empty { display: none; }
+.op-h3 { font-size: 14px; color: var(--faint); text-transform: uppercase; letter-spacing: .6px; margin: 18px 0 4px; }
+@media (max-width: 860px) { .op-form { grid-template-columns: repeat(2, 1fr); } }

@@ -1,0 +1,182 @@
+// Options positions (bought calls/puts) for the trade journal.
+// Entered by hand here; the Drag Bracket draws open ones on ES / NQ / RTY charts.
+(function () {
+  "use strict";
+  var J = window.CGJ, sb = J.sb, esc = J.esc;
+  var TICKERS = ["SPY", "QQQ", "SPX", "NDX", "IWM"];
+  var CHART = { SPY: "ES / MES", SPX: "ES / MES", QQQ: "NQ / MNQ", NDX: "NQ / MNQ", IWM: "RTY / M2K" };
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function localDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function localDateTime(d) { return localDate(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function expLabel(s) {
+    var p = String(s).split("-");
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString([], { month: "short", day: "numeric" });
+  }
+  function dte(s) {
+    var p = String(s).split("-"), e = new Date(+p[0], +p[1] - 1, +p[2]), t = new Date();
+    t.setHours(0, 0, 0, 0);
+    return Math.round((e - t) / 86400000);
+  }
+  function num(v) { return Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+  function label(o) { return o.underlying + " " + num(o.strike) + o.opt_right; }
+  function pnl(o) { return o.exit_premium == null ? null : (o.exit_premium - o.premium) * 100 * o.contracts; }
+
+  function mount(box, uid) {
+    box.innerHTML =
+      '<h2>Options <span class="sub">bought calls &amp; puts · shown on your futures charts</span>' +
+      '<button class="jr-mini" id="op-add-btn" type="button">+ Add position</button></h2>' +
+      '<form class="op-form" id="op-form" hidden>' +
+        '<label>Ticker<select id="op-und">' + TICKERS.map(function (t) { return "<option>" + t + "</option>"; }).join("") + "</select></label>" +
+        '<label>Type<select id="op-right"><option value="C">Call</option><option value="P">Put</option></select></label>' +
+        '<label>Strike<input id="op-strike" type="number" step="0.5" min="0" required></label>' +
+        '<label>Expiration<input id="op-exp" type="date" required></label>' +
+        '<label>Contracts<input id="op-qty" type="number" step="1" min="1" value="1" required></label>' +
+        '<label>Price paid<input id="op-prem" type="number" step="0.01" min="0.01" placeholder="e.g. 1.25" required></label>' +
+        '<label><span id="op-und-lbl">SPY</span> price when bought<input id="op-upx" type="number" step="0.01" min="0" required></label>' +
+        '<label>Time bought<input id="op-time" type="datetime-local" required></label>' +
+        '<div class="op-actions"><button class="btn btn-primary" type="submit" id="op-save">Save</button>' +
+        '<button class="jr-mini" type="button" id="op-cancel">Cancel</button><span class="faint" id="op-chart"></span></div>' +
+        '<div class="jr-msg err" id="op-err" hidden></div>' +
+      "</form>" +
+      '<div id="op-sum" class="op-sum"></div>' +
+      '<div class="jr-scroll" id="op-open"></div>' +
+      '<div class="jr-scroll" id="op-closed"></div>';
+
+    var form = box.querySelector("#op-form"), err = box.querySelector("#op-err");
+    var und = box.querySelector("#op-und");
+    function syncUnd() {
+      box.querySelector("#op-und-lbl").textContent = und.value;
+      box.querySelector("#op-chart").textContent = "Shows on " + CHART[und.value] + " charts";
+    }
+    und.addEventListener("change", syncUnd);
+
+    box.querySelector("#op-add-btn").addEventListener("click", function () {
+      var now = new Date();
+      box.querySelector("#op-exp").value = localDate(now);
+      box.querySelector("#op-time").value = localDateTime(now);
+      err.hidden = true; form.hidden = false; syncUnd();
+      box.querySelector("#op-strike").focus();
+    });
+    box.querySelector("#op-cancel").addEventListener("click", function () { form.hidden = true; });
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var v = function (id) { return box.querySelector(id).value; };
+      var row = {
+        user_id: uid, underlying: v("#op-und"), opt_right: v("#op-right"), strike: +v("#op-strike"),
+        expiry: v("#op-exp"), contracts: +v("#op-qty"), premium: +v("#op-prem"),
+        underlying_at_entry: +v("#op-upx"), opened_at: new Date(v("#op-time")).toISOString()
+      };
+      var save = box.querySelector("#op-save");
+      save.disabled = true;
+      sb.from("options_positions").insert(row).then(function (r) {
+        save.disabled = false;
+        if (r.error) { err.textContent = r.error.message; err.hidden = false; return; }
+        form.reset(); form.hidden = true; load(true);
+      });
+    });
+
+    function update(id, fields) {
+      fields.updated_at = new Date().toISOString();
+      return sb.from("options_positions").update(fields).eq("id", id).then(function (r) {
+        if (r.error) alertRow(id, r.error.message); else load(true);
+      });
+    }
+    function alertRow(id, msg) {
+      var c = box.querySelector('[data-cell="' + id + '"]');
+      if (c) c.innerHTML = '<span class="neg">' + esc(msg) + "</span>";
+    }
+
+    // Row buttons: Close (enter exit price), Expired (exit at 0), Delete (two clicks).
+    box.addEventListener("click", function (ev) {
+      var b = ev.target.closest("button[data-act]");
+      if (!b) return;
+      var id = +b.getAttribute("data-id"), act = b.getAttribute("data-act");
+      var cell = box.querySelector('[data-cell="' + id + '"]');
+      if (act === "close") {
+        cell.innerHTML = '<input class="op-exit" type="number" step="0.01" min="0" placeholder="Sold at">' +
+          '<button class="jr-mini" data-act="save-exit" data-id="' + id + '">Save</button>' +
+          '<button class="jr-mini" data-act="cancel" data-id="' + id + '">✕</button>';
+        cell.querySelector("input").focus();
+      } else if (act === "save-exit") {
+        var px = cell.querySelector("input").value;
+        if (px === "" || isNaN(+px)) return;
+        update(id, { exit_premium: +px, closed_at: new Date().toISOString() });
+      } else if (act === "expired") {
+        var o = byId[id], p = String(o.expiry).split("-");
+        var close = new Date(+p[0], +p[1] - 1, +p[2], 16, 0);   // shown as expiry day close (local)
+        update(id, { exit_premium: 0, closed_at: (close < new Date() ? close : new Date()).toISOString() });
+      } else if (act === "delete") {
+        b.setAttribute("data-act", "delete-yes"); b.textContent = "Delete?"; b.classList.add("danger");
+      } else if (act === "delete-yes") {
+        sb.from("options_positions").delete().eq("id", id).then(function (r) {
+          if (r.error) alertRow(id, r.error.message); else load(true);
+        });
+      } else if (act === "reopen") {
+        update(id, { exit_premium: null, closed_at: null });
+      } else if (act === "cancel") {
+        load(true);
+      }
+    });
+
+    var byId = {};
+    function load(force) {
+      // Don't wipe a half-typed exit price on a background refresh.
+      if (force !== true && box.querySelector(".op-exit")) return;
+      var since = new Date(Date.now() - 30 * 86400000).toISOString();
+      sb.from("options_positions").select("*").eq("user_id", uid)
+        .or("closed_at.is.null,closed_at.gte." + since)
+        .order("opened_at", { ascending: false }).then(function (r) {
+          var rows = r.data || [];
+          byId = {}; rows.forEach(function (o) { byId[o.id] = o; });
+          render(rows.filter(function (o) { return !o.closed_at; }), rows.filter(function (o) { return o.closed_at; }));
+        });
+    }
+
+    function render(open, closed) {
+      var net = closed.reduce(function (s, o) { return s + pnl(o); }, 0);
+      var wins = closed.filter(function (o) { return pnl(o) > 0; }).length;
+      box.querySelector("#op-sum").innerHTML = closed.length
+        ? 'Last 30 days: <b class="' + J.moneyCls(net) + '">' + J.money(net) + "</b> · " + closed.length +
+          " closed · " + Math.round(100 * wins / closed.length) + "% winners"
+        : "";
+
+      var oel = box.querySelector("#op-open");
+      oel.innerHTML = !open.length ? '<div class="empty">No open options. Add one after you buy it on Robinhood.</div>' :
+        "<table><thead><tr><th>Option</th><th>Expires</th><th class=num>Qty</th><th class=num>Paid</th>" +
+        "<th class=num>Cost</th><th class=num>Breakeven</th><th></th></tr></thead><tbody>" +
+        open.map(function (o) {
+          var d = dte(o.expiry), be = o.opt_right === "C" ? +o.strike + +o.premium : o.strike - o.premium;
+          var expired = d < 0;
+          return "<tr><td><b>" + esc(label(o)) + "</b>" +
+            '<span class="bk">' + (o.opt_right === "C" ? "Call" : "Put") + " · on " + esc(CHART[o.underlying]) + " charts</span></td>" +
+            "<td>" + esc(expLabel(o.expiry)) + '<span class="bk">' + (expired ? '<span class="neg">expired</span>' : d === 0 ? "0DTE" : d + " DTE") + "</span></td>" +
+            '<td class="num">' + o.contracts + '</td><td class="num">' + num(o.premium) + "</td>" +
+            '<td class="num">' + J.money(o.premium * 100 * o.contracts) + '</td><td class="num">' + num(be) + "</td>" +
+            '<td data-cell="' + o.id + '">' +
+              '<button class="jr-mini" data-act="close" data-id="' + o.id + '">Close</button>' +
+              (d <= 0 ? '<button class="jr-mini" data-act="expired" data-id="' + o.id + '">Expired</button>' : "") +
+              '<button class="jr-mini" data-act="delete" data-id="' + o.id + '">Delete</button></td></tr>';
+        }).join("") + "</tbody></table>";
+
+      var cel = box.querySelector("#op-closed");
+      cel.innerHTML = !closed.length ? "" :
+        '<h3 class="op-h3">Closed</h3><table><thead><tr><th>Closed</th><th>Option</th><th class=num>Qty</th><th class=num>Paid</th>' +
+        "<th class=num>Sold</th><th class=num>P&amp;L</th><th></th></tr></thead><tbody>" +
+        closed.sort(function (a, b) { return new Date(b.closed_at) - new Date(a.closed_at); }).map(function (o) {
+          var p = pnl(o);
+          return "<tr><td>" + esc(J.when(o.closed_at)) + "</td><td>" + esc(label(o)) + '<span class="bk">exp ' + esc(expLabel(o.expiry)) + "</span></td>" +
+            '<td class="num">' + o.contracts + '</td><td class="num">' + num(o.premium) + '</td><td class="num">' + num(o.exit_premium) + "</td>" +
+            '<td class="num ' + J.moneyCls(p) + '">' + J.money(p) + "</td>" +
+            '<td data-cell="' + o.id + '"><button class="jr-mini" data-act="reopen" data-id="' + o.id + '">Reopen</button>' +
+            '<button class="jr-mini" data-act="delete" data-id="' + o.id + '">Delete</button></td></tr>';
+        }).join("") + "</tbody></table>";
+    }
+
+    load();
+    return load;
+  }
+
+  window.CGO = { mount: mount };
+})();
