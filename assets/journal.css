@@ -64,3 +64,7 @@
 .op-sum:empty { display: none; }
 .op-h3 { font-size: 14px; color: var(--faint); text-transform: uppercase; letter-spacing: .6px; margin: 18px 0 4px; }
 @media (max-width: 860px) { .op-form { grid-template-columns: repeat(2, 1fr); } }
+.op-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 400; color: var(--muted); cursor: pointer; user-select: none; }
+.op-toggle input { accent-color: #4169eb; width: 15px; height: 15px; cursor: pointer; }
+.jr-box h2 .op-toggle + .jr-mini { margin-left: 8px; }
+.jr-note { font-size: 13px; margin-top: -12px; }

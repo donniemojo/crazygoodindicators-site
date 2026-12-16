@@ -22,9 +22,12 @@
   function label(o) { return o.underlying + " " + num(o.strike) + o.opt_right; }
   function pnl(o) { return o.exit_premium == null ? null : (o.exit_premium - o.premium) * 100 * o.contracts; }
 
-  function mount(box, uid) {
+  // onChange(closedRows, includeInTotals) runs after every load and when the toggle changes.
+  function mount(box, uid, onChange) {
     box.innerHTML =
       '<h2>Options <span class="sub">bought calls &amp; puts · shown on your futures charts</span>' +
+      '<label class="op-toggle" title="Count closed options trades in Today, Trades today, Win rate and Net P&amp;L at the top of the page">' +
+        '<input type="checkbox" id="op-incl"> Include in totals</label>' +
       '<button class="jr-mini" id="op-add-btn" type="button">+ Add position</button></h2>' +
       '<form class="op-form" id="op-form" hidden>' +
         '<label>Ticker<select id="op-und">' + TICKERS.map(function (t) { return "<option>" + t + "</option>"; }).join("") + "</select></label>" +
@@ -50,6 +53,22 @@
       box.querySelector("#op-chart").textContent = "Shows on " + CHART[und.value] + " charts";
     }
     und.addEventListener("change", syncUnd);
+    und.addEventListener("input", syncUnd);
+    form.addEventListener("reset", function () { setTimeout(syncUnd, 0); });
+
+    // "Include in totals" is saved on the profile so it follows you to every device.
+    var incl = box.querySelector("#op-incl"), include = false, lastClosed = [];
+    function notify() { if (onChange) onChange(lastClosed, include); }
+    sb.from("profiles").select("include_options_in_totals").eq("id", uid).single().then(function (r) {
+      include = !!(r.data && r.data.include_options_in_totals);
+      incl.checked = include; notify();
+    });
+    incl.addEventListener("change", function () {
+      include = incl.checked; notify();
+      sb.from("profiles").update({ include_options_in_totals: include }).eq("id", uid).then(function (r) {
+        if (r.error) { include = !include; incl.checked = include; notify(); }
+      });
+    });
 
     box.querySelector("#op-add-btn").addEventListener("click", function () {
       var now = new Date();
@@ -130,7 +149,9 @@
         .order("opened_at", { ascending: false }).then(function (r) {
           var rows = r.data || [];
           byId = {}; rows.forEach(function (o) { byId[o.id] = o; });
-          render(rows.filter(function (o) { return !o.closed_at; }), rows.filter(function (o) { return o.closed_at; }));
+          lastClosed = rows.filter(function (o) { return o.closed_at; });
+          render(rows.filter(function (o) { return !o.closed_at; }), lastClosed.slice());
+          notify();
         });
     }
 
@@ -178,5 +199,12 @@
     return load;
   }
 
-  window.CGO = { mount: mount };
+  // Closed options rows as journal trades, so J.stats can total them with futures trades.
+  function asTrades(rows) {
+    return (rows || []).map(function (o) {
+      return { open: false, opened: o.opened_at, closed: o.closed_at, pnl: pnl(o), instrument: label(o), options: true };
+    });
+  }
+
+  window.CGO = { mount: mount, asTrades: asTrades };
 })();
