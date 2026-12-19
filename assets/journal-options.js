@@ -20,12 +20,14 @@
   }
   function num(v) { return Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
   function label(o) { return o.underlying + " " + num(o.strike) + o.opt_right; }
+  function chartText(o) { return CHART[o.underlying] ? "on " + CHART[o.underlying] + " charts" : "no futures chart"; }
+  function srcBadge(o) { return o.source === "quantower" ? ' <span class="op-auto" title="Logged automatically from Quantower">auto</span>' : ""; }
   function pnl(o) { return o.exit_premium == null ? null : (o.exit_premium - o.premium) * 100 * o.contracts; }
 
   // onChange(closedRows, includeInTotals) runs after every load and when the toggle changes.
   function mount(box, uid, onChange) {
     box.innerHTML =
-      '<h2>Options <span class="sub">bought calls &amp; puts · shown on your futures charts</span>' +
+      '<h2>Options <span class="sub">bought calls &amp; puts · logged from Quantower or added by hand</span>' +
       '<label class="op-toggle" title="Count closed options trades in Today, Trades today, Win rate and Net P&amp;L at the top of the page">' +
         '<input type="checkbox" id="op-incl"> Include in totals</label>' +
       '<button class="jr-mini" id="op-add-btn" type="button">+ Add position</button></h2>' +
@@ -170,8 +172,8 @@
         open.map(function (o) {
           var d = dte(o.expiry), be = o.opt_right === "C" ? +o.strike + +o.premium : o.strike - o.premium;
           var expired = d < 0;
-          return "<tr><td><b>" + esc(label(o)) + "</b>" +
-            '<span class="bk">' + (o.opt_right === "C" ? "Call" : "Put") + " · on " + esc(CHART[o.underlying]) + " charts</span></td>" +
+          return "<tr><td><b>" + esc(label(o)) + "</b>" + srcBadge(o) +
+            '<span class="bk">' + (o.opt_right === "C" ? "Call" : "Put") + " · " + esc(chartText(o)) + "</span></td>" +
             "<td>" + esc(expLabel(o.expiry)) + '<span class="bk">' + (expired ? '<span class="neg">expired</span>' : d === 0 ? "0DTE" : d + " DTE") + "</span></td>" +
             '<td class="num">' + o.contracts + '</td><td class="num">' + num(o.premium) + "</td>" +
             '<td class="num">' + J.money(o.premium * 100 * o.contracts) + '</td><td class="num">' + num(be) + "</td>" +
@@ -187,7 +189,7 @@
         "<th class=num>Sold</th><th class=num>P&amp;L</th><th></th></tr></thead><tbody>" +
         closed.sort(function (a, b) { return new Date(b.closed_at) - new Date(a.closed_at); }).map(function (o) {
           var p = pnl(o);
-          return "<tr><td>" + esc(J.when(o.closed_at)) + "</td><td>" + esc(label(o)) + '<span class="bk">exp ' + esc(expLabel(o.expiry)) + "</span></td>" +
+          return "<tr><td>" + esc(J.when(o.closed_at)) + "</td><td>" + esc(label(o)) + srcBadge(o) + '<span class="bk">exp ' + esc(expLabel(o.expiry)) + "</span></td>" +
             '<td class="num">' + o.contracts + '</td><td class="num">' + num(o.premium) + '</td><td class="num">' + num(o.exit_premium) + "</td>" +
             '<td class="num ' + J.moneyCls(p) + '">' + J.money(p) + "</td>" +
             '<td data-cell="' + o.id + '"><button class="jr-mini" data-act="reopen" data-id="' + o.id + '">Reopen</button>' +

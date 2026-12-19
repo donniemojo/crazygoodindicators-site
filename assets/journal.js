@@ -73,7 +73,10 @@
 
   // Turn fills into round-trip trades (flat -> position -> flat), FIFO, per account + instrument.
   function buildTrades(events) {
-    var fills = events.filter(function (e) { return e.event_type === "fill" && e.quantity > 0 && e.price != null; })
+    // Option fills are tracked in the Options section (options_positions), not as futures trades.
+    var fills = events.filter(function (e) {
+      return e.event_type === "fill" && e.quantity > 0 && e.price != null && !(e.details && e.details.assetType === "option");
+    })
       .sort(function (a, b) { return new Date(a.occurred_at) - new Date(b.occurred_at) || a.id - b.id; });
 
     var books = {}, trades = [];

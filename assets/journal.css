@@ -68,3 +68,4 @@
 .op-toggle input { accent-color: #4169eb; width: 15px; height: 15px; cursor: pointer; }
 .jr-box h2 .op-toggle + .jr-mini { margin-left: 8px; }
 .jr-note { font-size: 13px; margin-top: -12px; }
+.op-auto { font-size: 11px; color: #7fd1ff; border: 1px solid rgba(127,209,255,.4); border-radius: 6px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; }
