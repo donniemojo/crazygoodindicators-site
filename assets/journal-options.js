@@ -21,6 +21,10 @@
   function num(v) { return Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
   function label(o) { return o.underlying + " " + num(o.strike) + o.opt_right; }
   function chartText(o) { return CHART[o.underlying] ? "on " + CHART[o.underlying] + " charts" : "no futures chart"; }
+  function hedgeText(o) {
+    if (!o.hedge_instrument || o.hedge_closed_at || !o.hedge_qty) return "";
+    return " · hedge: " + (o.opt_right === "C" ? "short " : "long ") + o.hedge_qty + " " + String(o.hedge_instrument).split(" ")[0];
+  }
   function srcBadge(o) { return o.source === "quantower" ? ' <span class="op-auto" title="Logged automatically from Quantower">auto</span>' : ""; }
   function pnl(o) { return o.exit_premium == null ? null : (o.exit_premium - o.premium) * 100 * o.contracts; }
 
@@ -173,7 +177,7 @@
           var d = dte(o.expiry), be = o.opt_right === "C" ? +o.strike + +o.premium : o.strike - o.premium;
           var expired = d < 0;
           return "<tr><td><b>" + esc(label(o)) + "</b>" + srcBadge(o) +
-            '<span class="bk">' + (o.opt_right === "C" ? "Call" : "Put") + " · " + esc(chartText(o)) + "</span></td>" +
+            '<span class="bk">' + (o.opt_right === "C" ? "Call" : "Put") + " · " + esc(chartText(o)) + esc(hedgeText(o)) + "</span></td>" +
             "<td>" + esc(expLabel(o.expiry)) + '<span class="bk">' + (expired ? '<span class="neg">expired</span>' : d === 0 ? "0DTE" : d + " DTE") + "</span></td>" +
             '<td class="num">' + o.contracts + '</td><td class="num">' + num(o.premium) + "</td>" +
             '<td class="num">' + J.money(o.premium * 100 * o.contracts) + '</td><td class="num">' + num(be) + "</td>" +
