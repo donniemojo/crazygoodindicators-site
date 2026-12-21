@@ -22,6 +22,8 @@
   function label(o) { return o.underlying + " " + num(o.strike) + o.opt_right; }
   function chartText(o) { return CHART[o.underlying] ? "on " + CHART[o.underlying] + " charts" : "no futures chart"; }
   function hedgeText(o) {
+    if (o.hedge_instrument && o.hedge_closed_at && !o.closed_at && o.source === "robinhood")
+      return " · hedge closed in NinjaTrader: sell this on Robinhood";
     if (!o.hedge_instrument || o.hedge_closed_at || !o.hedge_qty) return "";
     return " · hedge: " + (o.opt_right === "C" ? "short " : "long ") + o.hedge_qty + " " + String(o.hedge_instrument).split(" ")[0];
   }
