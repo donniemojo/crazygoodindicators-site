@@ -33,6 +33,18 @@
   function pnl(o) { return o.exit_premium == null ? null : (o.exit_premium - o.premium) * 100 * o.contracts; }
 
   // onChange(closedRows, includeInTotals) runs after every load and when the toggle changes.
+  // Underlying price at a moment (1-minute data, last ~30 days), via the price-at function.
+  function lookupPrice(symbol, iso) {
+    return sb.auth.getSession().then(function (r) {
+      var s = r.data && r.data.session;
+      if (!s) return null;
+      return fetch(J.functionsUrl + "/price-at?symbol=" + encodeURIComponent(symbol) + "&at=" + encodeURIComponent(iso),
+                   { headers: { Authorization: "Bearer " + s.access_token } })
+        .then(function (x) { return x.ok ? x.json() : null; })
+        .then(function (j) { return j && j.price ? j.price : null; });
+    }).catch(function () { return null; });
+  }
+
   function mount(box, uid, onChange) {
     box.innerHTML =
       '<h2>Options <span class="sub">bought calls &amp; puts · logged from Quantower, Robinhood emails, or by hand</span>' +
@@ -65,6 +77,23 @@
       box.querySelector("#op-chart").textContent = "Shows on " + CHART[und.value] + " charts";
     }
     und.addEventListener("change", syncUnd);
+
+    // Fill "price when bought" automatically from the ticker and time (still editable).
+    var upx = box.querySelector("#op-upx"), upxAuto = true, lookupSeq = 0;
+    upx.addEventListener("input", function () { upxAuto = upx.value === ""; });
+    function autoPrice() {
+      var tv = box.querySelector("#op-time").value;
+      if (!upxAuto || !tv) return;
+      var seq = ++lookupSeq;
+      upx.placeholder = "looking up…";
+      lookupPrice(und.value, new Date(tv).toISOString()).then(function (p) {
+        if (seq !== lookupSeq || !upxAuto) return;
+        upx.placeholder = p ? "" : "not found, type it";
+        if (p) upx.value = p;
+      });
+    }
+    und.addEventListener("change", autoPrice);
+    box.querySelector("#op-time").addEventListener("change", autoPrice);
     und.addEventListener("input", syncUnd);
     form.addEventListener("reset", function () { setTimeout(syncUnd, 0); });
 
@@ -180,6 +209,7 @@
       box.querySelector("#op-exp").value = localDate(now);
       box.querySelector("#op-time").value = localDateTime(now);
       err.hidden = true; form.hidden = false; syncUnd();
+      upxAuto = true; upx.value = ""; autoPrice();
       box.querySelector("#op-strike").focus();
     });
     box.querySelector("#op-cancel").addEventListener("click", function () { form.hidden = true; });
@@ -240,10 +270,17 @@
       } else if (act === "reopen") {
         update(id, { exit_premium: null, closed_at: null });
       } else if (act === "und") {
-        cell.innerHTML = '<input class="op-exit" type="number" step="0.01" min="0" placeholder="' + esc(byId[id].underlying) + ' price">' +
+        var ou = byId[id];
+        cell.innerHTML = '<input class="op-exit" type="number" step="0.01" min="0" placeholder="looking up…">' +
           '<button class="jr-mini" data-act="save-und" data-id="' + id + '">Save</button>' +
           '<button class="jr-mini" data-act="cancel" data-id="' + id + '">✕</button>';
-        cell.querySelector("input").focus();
+        var inp = cell.querySelector("input");
+        inp.focus();
+        lookupPrice(ou.underlying, ou.opened_at).then(function (p) {
+          if (!inp.isConnected) return;
+          if (p && inp.value === "") inp.value = p;
+          inp.placeholder = p ? "" : esc(ou.underlying) + " price";
+        });
       } else if (act === "save-und") {
         var ux = cell.querySelector("input").value;
         if (ux === "" || isNaN(+ux) || +ux <= 0) return;
