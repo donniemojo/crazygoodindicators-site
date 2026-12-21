@@ -25,16 +25,22 @@
     if (!o.hedge_instrument || o.hedge_closed_at || !o.hedge_qty) return "";
     return " · hedge: " + (o.opt_right === "C" ? "short " : "long ") + o.hedge_qty + " " + String(o.hedge_instrument).split(" ")[0];
   }
-  function srcBadge(o) { return o.source === "quantower" ? ' <span class="op-auto" title="Logged automatically from Quantower">auto</span>' : ""; }
+  function srcBadge(o) {
+    if (o.source === "quantower") return ' <span class="op-auto" title="Logged automatically from Quantower">auto</span>';
+    if (o.source === "robinhood") return ' <span class="op-auto" title="Imported from your Robinhood email">auto · RH</span>';
+    return "";
+  }
   function pnl(o) { return o.exit_premium == null ? null : (o.exit_premium - o.premium) * 100 * o.contracts; }
 
   // onChange(closedRows, includeInTotals) runs after every load and when the toggle changes.
   function mount(box, uid, onChange) {
     box.innerHTML =
-      '<h2>Options <span class="sub">bought calls &amp; puts · logged from Quantower or added by hand</span>' +
+      '<h2>Options <span class="sub">bought calls &amp; puts · logged from Quantower, Robinhood emails, or by hand</span>' +
       '<label class="op-toggle" title="Count closed options trades in Today, Trades today, Win rate and Net P&amp;L at the top of the page">' +
         '<input type="checkbox" id="op-incl"> Include in totals</label>' +
+      '<button class="jr-mini" id="op-rh-btn" type="button">Robinhood import</button>' +
       '<button class="jr-mini" id="op-add-btn" type="button">+ Add position</button></h2>' +
+      '<div class="op-rh" id="op-rh" hidden></div>' +
       '<form class="op-form" id="op-form" hidden>' +
         '<label>Ticker<select id="op-und">' + TICKERS.map(function (t) { return "<option>" + t + "</option>"; }).join("") + "</select></label>" +
         '<label>Type<select id="op-right"><option value="C">Call</option><option value="P">Put</option></select></label>' +
@@ -75,6 +81,99 @@
         if (r.error) { include = !include; incl.checked = include; notify(); }
       });
     });
+
+    // ---------- Robinhood import (Gmail script -> rh-import edge function) ----------
+    var rh = box.querySelector("#op-rh");
+    box.querySelector("#op-rh-btn").addEventListener("click", function () {
+      if (!rh.hidden) { rh.hidden = true; return; }
+      rh.hidden = false; showRh();
+    });
+    function showRh(newKey) {
+      sb.from("import_keys").select("created_at,last_used_at").eq("user_id", uid).maybeSingle().then(function (r) {
+        var k = r.data;
+        var status = !k ? "Not set up yet."
+          : "Import key created " + esc(J.when(k.created_at)) + " · " +
+            (k.last_used_at ? "last import " + esc(J.when(k.last_used_at)) : "no imports yet");
+        rh.innerHTML =
+          "<h3 class='op-h3'>Robinhood auto-import</h3>" +
+          "<p class='faint'>A small script in your Google account checks Gmail every minute for Robinhood " +
+          "“Option order executed” emails and logs them here (buys open, sells close). Nothing else in your mail is read or sent.</p>" +
+          "<p>" + status + "</p>" +
+          (newKey ? rhSteps(newKey) : "") +
+          "<div class='op-actions'>" +
+            '<button class="btn btn-primary" type="button" id="op-rh-new">' + (k ? "Replace key &amp; get new script" : "Set up") + "</button>" +
+            (k ? '<button class="jr-mini" type="button" id="op-rh-off">Turn off</button>' : "") +
+          "</div><div class='jr-msg err' id='op-rh-err' hidden></div>";
+        rh.querySelector("#op-rh-new").onclick = createKey;
+        var off = rh.querySelector("#op-rh-off");
+        if (off) off.onclick = function () {
+          if (off.textContent !== "Sure?") { off.textContent = "Sure?"; off.classList.add("danger"); return; }
+          sb.from("import_keys").delete().eq("user_id", uid).then(function () { showRh(); });
+        };
+        var copy = rh.querySelector("#op-rh-copy");
+        if (copy) copy.onclick = function () {
+          var ta = rh.querySelector("#op-rh-code");
+          ta.select();
+          (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(
+            function () { copy.textContent = "Copied"; }, function () { document.execCommand("copy"); copy.textContent = "Copied"; });
+        };
+      });
+    }
+    function createKey() {
+      var bytes = new Uint8Array(32); crypto.getRandomValues(bytes);
+      var key = "cgi_" + Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      crypto.subtle.digest("SHA-256", new TextEncoder().encode(key)).then(function (d) {
+        var hash = Array.from(new Uint8Array(d)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+        return sb.from("import_keys").upsert({ user_id: uid, key_hash: hash, created_at: new Date().toISOString(), last_used_at: null },
+                                             { onConflict: "user_id" });
+      }).then(function (r) {
+        if (r && r.error) { var e = rh.querySelector("#op-rh-err"); e.textContent = r.error.message; e.hidden = false; return; }
+        showRh(key);
+      });
+    }
+    function rhSteps(key) {
+      return "<ol class='op-steps'>" +
+        "<li>Open <a href='https://script.google.com/home/projects/create' target='_blank' rel='noopener'>script.google.com → New project</a> " +
+          "while signed in to the Gmail account that gets your Robinhood emails.</li>" +
+        "<li>Delete the sample code, paste the script below, and click <b>Save</b>.</li>" +
+        "<li>Choose <b>setup</b> in the function menu at the top, click <b>Run</b>, and allow access when Google asks.</li>" +
+        "</ol>" +
+        "<p class='faint'>This key is shown only once and is inside the script. Anyone with the script could add trades to your journal, so don't share it. " +
+        "Replacing the key stops the old script.</p>" +
+        "<textarea class='op-code' id='op-rh-code' readonly spellcheck='false'>" + esc(rhScript(key)) + "</textarea>" +
+        "<div class='op-actions'><button class='jr-mini' type='button' id='op-rh-copy'>Copy script</button></div>";
+    }
+    function rhScript(key) {
+      return [
+        "// Crazy Good journal: imports Robinhood option fills from Gmail every minute.",
+        "// Only reads Robinhood 'Option order executed' emails. Run setup() once.",
+        "var JOURNAL = '" + J.functionsUrl + "/rh-import';",
+        "var KEY = '" + key + "';",
+        "",
+        "function setup() {",
+        "  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });",
+        "  ScriptApp.newTrigger('importRobinhood').timeBased().everyMinutes(1).create();",
+        "  importRobinhood();",
+        "}",
+        "",
+        "function importRobinhood() {",
+        "  var props = PropertiesService.getScriptProperties();",
+        "  var done = JSON.parse(props.getProperty('done') || '[]');",
+        "  var threads = GmailApp.search('from:robinhood.com \"Option order executed\" newer_than:3d', 0, 30);",
+        "  threads.forEach(function (th) {",
+        "    th.getMessages().forEach(function (m) {",
+        "      var id = m.getId();",
+        "      if (done.indexOf(id) >= 0) return;",
+        "      var r = UrlFetchApp.fetch(JOURNAL, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,",
+        "        payload: JSON.stringify({ key: KEY, id: id, text: m.getPlainBody() }) });",
+        "      if (r.getResponseCode() === 200) done.push(id);",
+        "      else console.log(r.getResponseCode() + ' ' + r.getContentText());",
+        "    });",
+        "  });",
+        "  props.setProperty('done', JSON.stringify(done.slice(-300)));",
+        "}"
+      ].join("\n");
+    }
 
     box.querySelector("#op-add-btn").addEventListener("click", function () {
       var now = new Date();
@@ -140,6 +239,15 @@
         });
       } else if (act === "reopen") {
         update(id, { exit_premium: null, closed_at: null });
+      } else if (act === "und") {
+        cell.innerHTML = '<input class="op-exit" type="number" step="0.01" min="0" placeholder="' + esc(byId[id].underlying) + ' price">' +
+          '<button class="jr-mini" data-act="save-und" data-id="' + id + '">Save</button>' +
+          '<button class="jr-mini" data-act="cancel" data-id="' + id + '">✕</button>';
+        cell.querySelector("input").focus();
+      } else if (act === "save-und") {
+        var ux = cell.querySelector("input").value;
+        if (ux === "" || isNaN(+ux) || +ux <= 0) return;
+        update(id, { underlying_at_entry: +ux, futures_ref_price: null, futures_root: null });
       } else if (act === "cancel") {
         load(true);
       }
@@ -182,6 +290,7 @@
             '<td class="num">' + o.contracts + '</td><td class="num">' + num(o.premium) + "</td>" +
             '<td class="num">' + J.money(o.premium * 100 * o.contracts) + '</td><td class="num">' + num(be) + "</td>" +
             '<td data-cell="' + o.id + '">' +
+              (o.underlying_at_entry == null ? '<button class="jr-mini" data-act="und" data-id="' + o.id + '" title="Needed to place it on your futures chart">Add ' + esc(o.underlying) + ' price</button>' : "") +
               '<button class="jr-mini" data-act="close" data-id="' + o.id + '">Close</button>' +
               (d <= 0 ? '<button class="jr-mini" data-act="expired" data-id="' + o.id + '">Expired</button>' : "") +
               '<button class="jr-mini" data-act="delete" data-id="' + o.id + '">Delete</button></td></tr>';

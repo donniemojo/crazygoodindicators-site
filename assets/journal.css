@@ -69,3 +69,10 @@
 .jr-box h2 .op-toggle + .jr-mini { margin-left: 8px; }
 .jr-note { font-size: 13px; margin-top: -12px; }
 .op-auto { font-size: 11px; color: #7fd1ff; border: 1px solid rgba(127,209,255,.4); border-radius: 6px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; }
+.op-rh { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); padding: 12px 14px; margin: 4px 0 18px; }
+.op-rh p { margin: 6px 0; font-size: 14px; }
+.op-rh .op-h3 { margin-top: 0; }
+.op-steps { margin: 8px 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.op-steps a { color: #7fb0ff; }
+.op-code { width: 100%; box-sizing: border-box; height: 210px; margin-top: 6px; padding: 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--text); font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; resize: vertical; }

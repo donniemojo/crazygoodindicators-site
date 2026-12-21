@@ -259,6 +259,7 @@
   }
 
   window.CGJ = {
+    functionsUrl: CFG.supabaseUrl + "/functions/v1",
     sb: sb, esc: esc, money: money, moneyCls: moneyCls, price: price, when: when, ago: ago, duration: duration,
     online: online, buildTrades: buildTrades, stats: stats, unprotected: unprotected, bracketsHtml: bracketsHtml,
     sideHtml: sideHtml, eventRow: eventRow, requireSession: requireSession, signOutButton: signOutButton, live: live
