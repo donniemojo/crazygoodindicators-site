@@ -76,3 +76,52 @@
 .op-steps a { color: #7fb0ff; }
 .op-code { width: 100%; box-sizing: border-box; height: 210px; margin-top: 6px; padding: 10px; border-radius: 8px; border: 1px solid var(--line);
   background: var(--panel); color: var(--text); font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; resize: vertical; }
+
+/* Sign-in code */
+.jr-signin #jr-codebox { margin-top: 14px; }
+.jr-signin #jr-code { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg-2); color: var(--text); font: inherit; font-size: 20px; letter-spacing: 4px; text-align: center; margin: 0 0 10px; }
+
+/* "Add to Home Screen" tip (iPhone Safari) */
+.jr-install { display: flex; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 12px 14px; font-size: 14px; }
+.jr-install img { width: 40px; height: 40px; border-radius: 10px; }
+.jr-install div { flex: 1; }
+.jr-install button { background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px 8px; }
+
+/* Installed app: no website header/footer, respect the notch and home bar */
+@media (display-mode: standalone) {
+  .site-header, .site-footer { display: none !important; }
+  .jr { padding-top: calc(env(safe-area-inset-top) + 14px); padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+  body { -webkit-user-select: none; user-select: none; }
+  input, textarea, td, .jr-card .v { -webkit-user-select: text; user-select: text; }
+}
+
+/* Phones */
+@media (max-width: 640px) {
+  .jr { padding: 18px 0 40px; }
+  .jr .wrap { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .jr-top { gap: 8px; }
+  .jr-top h1 { font-size: 24px; }
+  .jr-top .who { font-size: 13px; gap: 8px; width: 100%; }
+  .jr-top .who > span:nth-child(2) { max-width: 50vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jr-cards { gap: 10px; }
+  .jr-card { padding: 12px 14px; }
+  .jr-card .k { font-size: 12px; }
+  .jr-card .v { font-size: 22px; }
+  .jr .wrap { gap: 14px; }
+  .jr-box { padding: 14px 12px; }
+  .jr-box h2 { font-size: 17px; flex-wrap: wrap; row-gap: 8px; }
+  .jr-box h2 .sub { flex-basis: 100%; order: 3; font-size: 12px; }
+  .jr table { font-size: 13px; }
+  .jr th, .jr td { padding: 8px 8px; white-space: nowrap; }
+  /* keep the first column in view while scrolling a wide table sideways */
+  .jr-scroll { -webkit-overflow-scrolling: touch; }
+  .jr-scroll th:first-child, .jr-scroll td:first-child { position: sticky; left: 0; background: var(--panel); z-index: 1; }
+  .op-form { grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+  .op-form input, .op-form select { font-size: 16px; }   /* 16px stops iPhone zooming into fields */
+  .jr-mini { padding: 6px 10px; }
+  .op-toggle { margin-left: 0; }
+  .jr-box h2 .op-toggle + .jr-mini { margin-left: auto; }
+  .op-code { height: 160px; font-size: 11px; }
+}

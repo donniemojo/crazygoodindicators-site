@@ -2,12 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a0e16">
   <meta name="robots" content="noindex">
   <link rel="icon" href="assets/img/favicon-64.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Journal">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="assets/style.css?v=10">
-  <link rel="stylesheet" href="assets/journal.css?v=5">
+  <link rel="stylesheet" href="assets/journal.css?v=6">
   <title>Trade journal · Crazy Good Indicators</title>
 </head>
 <body data-page="journal">
@@ -20,8 +26,9 @@
   <script src="assets/site.js?v=11"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
   <script src="assets/journal-config.js?v=1"></script>
-  <script src="assets/journal.js?v=4"></script>
+  <script src="assets/journal.js?v=5"></script>
   <script src="assets/journal-options.js?v=7"></script>
+  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});</script>
   <script>
   (function () {
     "use strict";
@@ -45,6 +52,7 @@
         '<div class="jr-box"><h2>Trades <span class="sub">last 30 days · gross, before commissions</span></h2><div class="jr-scroll" id="trades"></div></div>' +
         '<div class="jr-box"><h2>Activity <span class="sub">orders and fills</span></h2><div class="jr-scroll" id="events"></div></div>';
       J.signOutButton(document.getElementById("signout"));
+      J.installHint(root);
 
       sb.from("profiles").select("is_admin").eq("id", uid).single().then(function (r) {
         if (r.data && r.data.is_admin) document.getElementById("admin-link").hidden = false;
@@ -133,6 +141,10 @@
       load();
       J.live("journal-" + uid, ["positions", "trade_events", "devices"], load);
       J.live("journal-opt-" + uid, ["options_positions"], loadOptions);
+      // Coming back to the app (iPhone pauses it in the background): refresh right away.
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") { load(); loadOptions(); }
+      });
     });
   })();
   </script>

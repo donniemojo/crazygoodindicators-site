@@ -197,38 +197,56 @@
   }
 
   // Shows the email sign-in form until there is a session, then calls onReady(session).
+  // The email has a link and a code. The code is for the Home Screen app on iPhone, which can't
+  // receive the link (links open in Safari, which keeps a separate sign-in).
   function requireSession(root, onReady) {
     function form() {
       root.innerHTML =
         '<form class="jr-box jr-signin" id="jr-signin">' +
         '<h2 style="margin:0 0 6px">Sign in</h2>' +
-        '<p class="muted" style="margin:0 0 10px">Use the email you connected NinjaTrader with. We\'ll email you a sign-in link.</p>' +
+        '<p class="muted" style="margin:0 0 10px">Use the email you connected NinjaTrader with. We\'ll email you a sign-in link and code.</p>' +
         '<input type="email" id="jr-email" required autocomplete="email" placeholder="you@example.com">' +
-        '<button class="btn btn-primary" type="submit" id="jr-send">Email me a sign-in link</button>' +
+        '<button class="btn btn-primary" type="submit" id="jr-send">Email me a sign-in code</button>' +
+        '<div id="jr-codebox" hidden>' +
+          '<input type="text" id="jr-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email">' +
+          '<button class="btn btn-primary" type="button" id="jr-verify">Sign in</button>' +
+        "</div>" +
         '<div id="jr-msg" class="jr-msg" hidden></div>' +
-        '<p class="faint" style="font-size:14px;margin:14px 0 0">Open the link in this same browser. New here? Click <b>Journal: Connect</b> on a chart with CrazyGoodDragBracket first.</p>' +
+        '<p class="faint" style="font-size:14px;margin:14px 0 0">Type the code here, or open the link in this same browser. New here? Click <b>Journal: Connect</b> on a chart with CrazyGoodDragBracket first.</p>' +
         "</form>";
       var f = document.getElementById("jr-signin"), msg = document.getElementById("jr-msg"), btn = document.getElementById("jr-send");
+      var codebox = document.getElementById("jr-codebox"), code = document.getElementById("jr-code"), verify = document.getElementById("jr-verify");
+      function say(cls, text) { msg.hidden = false; msg.className = "jr-msg " + cls; msg.textContent = text; }
       f.addEventListener("submit", function (ev) {
         ev.preventDefault();
         var email = document.getElementById("jr-email").value.trim();
         btn.disabled = true; btn.textContent = "Sending…";
         sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: false } })
           .then(function (r) {
-            msg.hidden = false;
             if (r.error) {
-              msg.className = "jr-msg err";
-              msg.textContent = /signups not allowed|not found/i.test(r.error.message)
+              say("err", /signups not allowed|not found/i.test(r.error.message)
                 ? "No journal found for that email. Connect NinjaTrader first from the chart."
-                : r.error.status === 429 ? "Too many sign-in emails were sent recently. Please wait a few minutes." : r.error.message;
-              btn.disabled = false; btn.textContent = "Email me a sign-in link";
+                : r.error.status === 429 ? "Too many sign-in emails were sent recently. Please wait a few minutes." : r.error.message);
+              btn.disabled = false; btn.textContent = "Email me a sign-in code";
             } else {
-              msg.className = "jr-msg ok";
-              msg.textContent = "Check your inbox for the sign-in link (open it in this browser).";
-              btn.textContent = "Link sent";
+              say("ok", "Check your inbox. Type the code below (or open the link in this browser).");
+              btn.textContent = "Sent · send again"; btn.disabled = false;
+              codebox.hidden = false; code.focus();
             }
           });
       });
+      function doVerify() {
+        var email = document.getElementById("jr-email").value.trim(), token = code.value.replace(/\D/g, "");
+        if (token.length < 6) { say("err", "Enter the code from the email."); return; }
+        verify.disabled = true; verify.textContent = "Signing in…";
+        sb.auth.verifyOtp({ email: email, token: token, type: "email" }).then(function (r) {
+          verify.disabled = false; verify.textContent = "Sign in";
+          if (r.error) say("err", /expired|invalid/i.test(r.error.message)
+            ? "That code didn't work or has expired. Send a new one." : r.error.message);
+        });
+      }
+      verify.addEventListener("click", doVerify);
+      code.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); doVerify(); } });
     }
 
     var started = false;
@@ -240,6 +258,24 @@
     sb.auth.onAuthStateChange(function (evt, session) {
       if (evt === "SIGNED_IN" || evt === "SIGNED_OUT") go(session);
     });
+  }
+
+  // On iPhone Safari (not yet installed), a one-time tip to add the journal to the Home Screen.
+  function installHint(root) {
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var standalone = window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    var dismissed = false;
+    try { dismissed = localStorage.getItem("cg-install-hint") === "1"; } catch (e) {}
+    if (!ios || standalone || dismissed) return;
+    var d = document.createElement("div");
+    d.className = "jr-install";
+    d.innerHTML = '<img src="assets/img/apple-touch-icon.png" alt=""><div><b>Get the journal app</b><br>' +
+      'Tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>.</div><button type="button" aria-label="Dismiss">✕</button>';
+    d.querySelector("button").onclick = function () {
+      d.remove();
+      try { localStorage.setItem("cg-install-hint", "1"); } catch (e) {}
+    };
+    root.insertBefore(d, root.firstChild);
   }
 
   function signOutButton(el) {
@@ -262,6 +298,6 @@
     functionsUrl: CFG.supabaseUrl + "/functions/v1",
     sb: sb, esc: esc, money: money, moneyCls: moneyCls, price: price, when: when, ago: ago, duration: duration,
     online: online, buildTrades: buildTrades, stats: stats, unprotected: unprotected, bracketsHtml: bracketsHtml,
-    sideHtml: sideHtml, eventRow: eventRow, requireSession: requireSession, signOutButton: signOutButton, live: live
+    sideHtml: sideHtml, eventRow: eventRow, requireSession: requireSession, signOutButton: signOutButton, installHint: installHint, live: live
   };
 })();
