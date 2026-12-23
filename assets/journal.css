@@ -125,3 +125,5 @@
   .jr-box h2 .op-toggle + .jr-mini { margin-left: auto; }
   .op-code { height: 160px; font-size: 11px; }
 }
+.jr-signin #jr-code:placeholder-shown { letter-spacing: normal; font-size: 16px; }
+.jr-top .who #notify-btn { white-space: nowrap; }

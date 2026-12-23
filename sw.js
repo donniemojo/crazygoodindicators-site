@@ -1,6 +1,6 @@
 // Crazy Good Journal service worker: keeps the app shell available, always prefers the network.
 // Journal data (Supabase) and CDN scripts are never cached here.
-const CACHE = "cg-journal-v1";
+const CACHE = "cg-journal-v2";
 const SHELL = ["/journal.html", "/assets/style.css", "/assets/journal.css", "/assets/journal.js",
                "/assets/journal-options.js", "/assets/journal-config.js", "/assets/img/app-192.png"];
 
@@ -22,4 +22,23 @@ self.addEventListener("fetch", (e) => {
       return res;
     }).catch(() => caches.match(url.pathname).then((r) => r || caches.match("/journal.html")))
   );
+});
+
+// Push notifications from the journal (fills, options, hedges).
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: "Crazy Good Journal", body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Crazy Good Journal", {
+    body: d.body || "", tag: d.tag, renotify: !!d.tag, icon: "/assets/img/app-192.png", badge: "/assets/img/app-192.png",
+    data: { url: d.url || "/journal.html" }
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/journal.html";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) if ("focus" in c) { c.navigate(url).catch(() => {}); return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });

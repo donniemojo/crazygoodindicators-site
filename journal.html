@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Journal">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="assets/style.css?v=10">
-  <link rel="stylesheet" href="assets/journal.css?v=6">
+  <link rel="stylesheet" href="assets/journal.css?v=7">
   <title>Trade journal · Crazy Good Indicators</title>
 </head>
 <body data-page="journal">
@@ -26,7 +26,7 @@
   <script src="assets/site.js?v=11"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
   <script src="assets/journal-config.js?v=1"></script>
-  <script src="assets/journal.js?v=5"></script>
+  <script src="assets/journal.js?v=6"></script>
   <script src="assets/journal-options.js?v=7"></script>
   <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});</script>
   <script>
@@ -53,6 +53,7 @@
         '<div class="jr-box"><h2>Activity <span class="sub">orders and fills</span></h2><div class="jr-scroll" id="events"></div></div>';
       J.signOutButton(document.getElementById("signout"));
       J.installHint(root);
+      J.notifyButton(document.querySelector(".jr-top .who"));
 
       sb.from("profiles").select("is_admin").eq("id", uid).single().then(function (r) {
         if (r.data && r.data.is_admin) document.getElementById("admin-link").hidden = false;

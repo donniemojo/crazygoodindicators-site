@@ -260,6 +260,72 @@
     });
   }
 
+  // ---------- Push notifications ----------
+  function b64ToBytes(b64) {
+    var pad = "=".repeat((4 - b64.length % 4) % 4), raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function pushCall(body) {
+    return sb.auth.getSession().then(function (r) {
+      var s = r.data && r.data.session;
+      return fetch(CFG.supabaseUrl + "/functions/v1/push", { method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (s ? s.access_token : "") },
+        body: JSON.stringify(body) }).then(function (x) { return x.json(); });
+    });
+  }
+  // Adds an "Alerts" button to el: turn notifications on/off for this device, and send a test.
+  function notifyButton(el) {
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var standalone = window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "notify-btn";
+    el.insertBefore(b, el.querySelector("#signout"));
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      if (ios && !standalone) { b.textContent = "Alerts"; b.onclick = function () { alert("To get alerts on iPhone, add the journal to your Home Screen first (Share → Add to Home Screen), then open it from there."); }; }
+      else b.remove();
+      return;
+    }
+    function current() {
+      return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); });
+    }
+    function show(sub) { b.textContent = sub ? "Alerts on · test" : "Turn on alerts"; b.dataset.on = sub ? "1" : ""; }
+    current().then(show);
+    b.onclick = function () {
+      if (b.dataset.on) {
+        b.textContent = "Sending test…";
+        pushCall({ action: "test" }).then(function (r) {
+          b.textContent = r && r.sent ? "Test sent ✓" : "Test failed";
+          setTimeout(function () { current().then(show); }, 2500);
+        });
+        return;
+      }
+      b.textContent = "Turning on…";
+      Notification.requestPermission().then(function (perm) {
+        if (perm !== "granted") { b.textContent = "Alerts blocked"; return; }
+        return fetch(CFG.supabaseUrl + "/functions/v1/push").then(function (x) { return x.json(); }).then(function (k) {
+          return navigator.serviceWorker.ready.then(function (reg) {
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(k.publicKey) });
+          });
+        }).then(function (sub) {
+          return pushCall({ action: "subscribe", subscription: sub.toJSON() }).then(function () {
+            show(sub);
+            return pushCall({ action: "test" });
+          });
+        });
+      }).catch(function (e) { b.textContent = "Couldn't turn on alerts"; console.log(e); });
+    };
+    // Long-press / right-click to turn alerts off on this device.
+    b.oncontextmenu = function (ev) {
+      ev.preventDefault();
+      current().then(function (sub) {
+        if (!sub) return;
+        pushCall({ action: "unsubscribe", endpoint: sub.endpoint }).then(function () { return sub.unsubscribe(); }).then(function () { show(null); });
+      });
+    };
+  }
+
   // On iPhone Safari (not yet installed), a one-time tip to add the journal to the Home Screen.
   function installHint(root) {
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -298,6 +364,6 @@
     functionsUrl: CFG.supabaseUrl + "/functions/v1",
     sb: sb, esc: esc, money: money, moneyCls: moneyCls, price: price, when: when, ago: ago, duration: duration,
     online: online, buildTrades: buildTrades, stats: stats, unprotected: unprotected, bracketsHtml: bracketsHtml,
-    sideHtml: sideHtml, eventRow: eventRow, requireSession: requireSession, signOutButton: signOutButton, installHint: installHint, live: live
+    sideHtml: sideHtml, eventRow: eventRow, requireSession: requireSession, signOutButton: signOutButton, installHint: installHint, notifyButton: notifyButton, live: live
   };
 })();
