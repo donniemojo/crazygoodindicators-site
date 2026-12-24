@@ -181,6 +181,12 @@
     order_rejected: "Order rejected", position: "Position", error: "Error", connected: "Connected", disconnected: "Disconnected"
   };
 
+  // Orders the journal placed (NinjaTrader names them CGJournal; older versions CGHedge / CGJournalEntry).
+  function orderName(n) {
+    if (!n) return "";
+    return /^(CGJournal|CGJournalEntry|CGHedge)$/i.test(n) || /^CGJournal-/i.test(n) ? "Hedge" : n;
+  }
+
   function eventRow(e, emailFor) {
     var px = e.event_type === "fill" ? e.price : (e.stop_price != null ? e.stop_price : e.limit_price);
     var label = EVENT_LABEL[e.event_type] || e.event_type;
@@ -191,7 +197,7 @@
       (emailFor ? "<td>" + esc(emailFor(e.user_id)) + "</td>" : "") +
       '<td><span class="' + cls + '">' + esc(label) + "</span>" + comment + "</td>" +
       "<td>" + esc(e.instrument) + '<span class="bk">' + esc(e.account) + "</span></td>" +
-      "<td>" + esc(e.order_name || "") + '<span class="bk">' + esc([e.action, e.order_type].filter(Boolean).join(" ")) + "</span></td>" +
+      "<td>" + esc(orderName(e.order_name)) + '<span class="bk">' + esc([e.action, e.order_type].filter(Boolean).join(" ")) + "</span></td>" +
       '<td class="num">' + (e.quantity != null ? esc(e.quantity) : "–") + "</td>" +
       '<td class="num">' + price(px) + "</td></tr>";
   }
