@@ -300,6 +300,37 @@
       g.fillText("SAND", ctx.w - 8, ys - 3);
     },
 
+    autotune: function (ctx) {
+      // two finished trades: entry, stop and four take profits
+      var raw = [], p = 100, r = rng(5), i;
+      for (i = 0; i < 66; i++) {
+        var d = i < 9 ? -0.45 : i < 32 ? 0.62 : i < 40 ? 0.05 : i < 60 ? -0.6 : 0.1;
+        var o = p, c = o + d + (r() - 0.5) * 1.5;
+        raw.push({ o: o, c: c, h: Math.max(o, c) + r() * 0.7, l: Math.min(o, c) - r() * 0.7, v: r() }); p = c;
+      }
+      var lo = Math.min.apply(null, raw.map(function (b) { return b.l; })) - 3, hi = Math.max.apply(null, raw.map(function (b) { return b.h; })) + 3;
+      var s = scale(ctx, raw.length, lo, hi), g = ctx.g;
+      function trade(at, dir, risk, step) {
+        var en = raw[at].c, st = en - dir * risk, last = en + dir * step * 4, end = at + 1;
+        while (end < raw.length - 1 && dir * ((dir > 0 ? raw[end].h : raw[end].l) - last) < 0) end++;
+        var x1 = s.x(at), x2 = s.x(end), box = function (a, b, col) { g.fillStyle = col; g.fillRect(x1, Math.min(s.y(a), s.y(b)), x2 - x1, Math.abs(s.y(a) - s.y(b))); };
+        box(en, last, "rgba(65,105,235,0.28)"); box(en, st, "rgba(160,160,160,0.28)");
+        for (var k = 1; k <= 4; k++) seg(ctx, x1, s.y(en + dir * step * k), x2, s.y(en + dir * step * k), C.up, 1.2);
+        seg(ctx, x1, s.y(st), x2, s.y(st), "#c4c4c4", 1.8); seg(ctx, x1, s.y(en), x2, s.y(en), "#9be22d", 1.6);
+        return function () {
+          tag(dir > 0 ? "BUY" : "SELL", x1, s.y(st) + dir * 14, "#9be22d", "#0d1320"); tag("Profit", x2, s.y(last) - dir * 14, "#4169eb", "#ffffff");
+        };
+      }
+      function tag(t, x, y, bg, fg) {
+        g.font = "700 11px Inter, system-ui, sans-serif"; var w = g.measureText(t).width + 14;
+        g.fillStyle = bg; roundRect(g, x - w / 2, y - 9, w, 18, 5); g.fill();
+        g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, x, y + 0.5);
+      }
+      var a = trade(12, 1, 2.6, 2.1), b = trade(42, -1, 2.6, 2.1);
+      candles(ctx, raw, s);
+      a(); b();
+    },
+
     copier: function (ctx) {
       // master trades (top) copied to a follower (middle) and reversed on another (bottom)
       var g = ctx.g, w = ctx.w, h = ctx.h, n = 60, rows = 3, gap = h * 0.04, ph = (h - gap * (rows + 1)) / rows;

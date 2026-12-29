@@ -164,6 +164,26 @@ window.CG_PRODUCTS = [
     note: ""
   },
   {
+    id: "autotune",
+    name: "CrazyGood AutoTune",
+    art: "autotune",
+    price: "",
+    payhip: "",
+    image: "",
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    summary: "Buy and sell signals with the stop, up to four take profits and the position size already worked out, plus an automatic search that tunes the settings to your chart.",
+    features: [
+      "Five signal engines: EMA Cross, SuperTrend, UT Bot, Breakout and RSI Reversal",
+      "Automatic mode tests setting combinations on recent candles and uses the best one; Manual mode keeps them fixed",
+      "Stop and 1 to 4 take profits drawn on the chart, with an optional move to break-even",
+      "Position size from your account balance and the risk you choose",
+      "Dashboard with net profit, win rate, profit factor and drawdown of the backtest",
+      "Simple 0 to 10 sliders for style, filter, win size and risk",
+      "Blue / Gray, Ocean and Mono color palettes"
+    ],
+    note: "Automatic mode picks settings that worked best on past candles, so its backtest looks better than live trading is likely to be. On NinjaTrader it is a strategy that sends orders to the account you enable it on. On Quantower auto trading is off until you turn it on. The thinkorswim version can't place live orders, and its automatic mode tests 9 presets instead of the full search. Test on a simulation account first."
+  },
+  {
     id: "volume-zones",
     name: "CrazyGood Volume Zones",
     art: "candles",
