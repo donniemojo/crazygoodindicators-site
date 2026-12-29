@@ -75,7 +75,7 @@
   // fills the last row of the grid
   function extraCard() {
     return '<article class="card card-cta"><div class="body"><div class="eyebrow">Every platform</div>' +
-      "<h3>One purchase, all your charts</h3><p>Each indicator includes every platform version listed on its page, plus free updates. " +
+      "<h3>One purchase, all your charts</h3><p>Most indicators include every platform version listed on their page, plus free updates. " +
       "Trade TradingView at home and NinjaTrader or Quantower at the desk with the same tools.</p>" +
       '<div class="meta"><a class="btn btn-ghost" href="install.html">See the install guide</a></div></div></article>';
   }
@@ -145,8 +145,11 @@
     body.insertAdjacentHTML("afterbegin", header(page));
     body.insertAdjacentHTML("beforeend", footer());
 
-    var grid = document.getElementById("product-grid");
-    if (grid) grid.innerHTML = PRODUCTS.map(card).join("") + (PRODUCTS.length % 3 ? extraCard() : "");
+    // products with free: true go in the free grid, the rest in the premium grid
+    var premium = PRODUCTS.filter(function (p) { return !p.free; }), free = PRODUCTS.filter(function (p) { return p.free; });
+    var premiumGrid = document.getElementById("premium-grid"), freeGrid = document.getElementById("free-grid");
+    if (premiumGrid) premiumGrid.innerHTML = premium.map(card).join("") + (premium.length % 3 ? extraCard() : "");
+    if (freeGrid) freeGrid.innerHTML = free.map(card).join("");
 
     var bundle = document.getElementById("bundle");
     if (bundle) renderBundle(bundle);

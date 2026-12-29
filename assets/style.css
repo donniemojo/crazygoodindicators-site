@@ -96,6 +96,10 @@ section.alt { background: var(--bg-2); border-top: 1px solid var(--line); border
 .section-head p { color: var(--muted); margin: 0; font-size: 17px; }
 
 /* ── product grid ── */
+.group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--line); scroll-margin-top: 96px; }
+.group-head h3 { margin: 0; font-size: 24px; letter-spacing: -0.3px; }
+.group-head p { margin: 0; color: var(--muted); }
+.grid + .group-head { margin-top: 64px; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .card {
   display: flex; flex-direction: column;

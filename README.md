@@ -33,7 +33,8 @@ The home page banner and the "Free guide" menu link point to `free-guide.html`.
 
 ## Free products (Trade Copier)
 
-A product with `free: true` in `assets/products.js` shows **Free** and a **Download free** button.
+A product with `free: true` in `assets/products.js` goes in the **Free indicators and tools** section of
+the home page (all others go under **Premium indicators**), and shows **Free** and a **Download free** button.
 Create it in Payhip as a digital product with the price set to **$0** (Payhip then asks for an
 email address instead of payment), and put its product code in that product's `payhip` field.
 
