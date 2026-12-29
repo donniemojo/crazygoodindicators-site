@@ -99,10 +99,11 @@
     var desc = document.querySelector('meta[name="description"]');
     if (desc) desc.setAttribute("content", p.summary);
 
+    var onePlatform = p.choosePlatform && !p.free; // paid versions are sold per platform
     var rows = Object.keys(PLATFORMS).map(function (k) {
       var ok = p.platforms.indexOf(k) >= 0;
       return '<div class="platform-row"><span>' + esc(PLATFORMS[k].name) + "</span>" +
-        (ok ? '<span class="ok">Included</span>' : '<span class="no">Not available</span>') + "</div>";
+        (ok ? '<span class="ok">' + (onePlatform ? "Available" : "Included") + "</span>" : '<span class="no">Not available</span>') + "</div>";
     }).join("");
 
     var others = PRODUCTS.filter(function (x) { return x.id !== p.id; }).slice(0, 3).map(card).join("");
@@ -125,7 +126,7 @@
       (p.note ? '<div class="note">' + esc(p.note) + "</div>" : "") + "</div>" +
       '<div><div class="eyebrow">Platforms</div><h2 style="font-size:28px;margin:10px 0 20px">What you get</h2>' +
       '<div class="platform-list">' + rows + "</div>" +
-      '<p style="color:var(--muted);margin-top:18px">' + (p.free ? "Free for every platform listed." : "One purchase includes every platform version listed.") +
+      '<p style="color:var(--muted);margin-top:18px">' + (p.free ? "Free for every platform listed." : onePlatform ? "Each purchase is for the one platform you choose." : "One purchase includes every platform version listed.") +
       ' See the <a href="install.html">install guide</a>.</p>' +
       "</div></div></section>" +
       '<section class="alt"><div class="wrap"><div class="section-head"><div class="eyebrow">More tools</div><h2>You might also like</h2></div>' +

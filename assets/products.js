@@ -167,8 +167,9 @@ window.CG_PRODUCTS = [
     id: "autotune",
     name: "CrazyGood AutoTune",
     art: "autotune",
-    price: "",
-    payhip: "",
+    price: "$125",
+    payhip: "298hv",         // https://payhip.com/b/298hv
+    choosePlatform: true,    // Payhip has a version per platform; each purchase is for one of them
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
     summary: "Buy and sell signals with the stop, up to four take profits and the position size already worked out, plus an automatic search that tunes the settings to your chart.",
