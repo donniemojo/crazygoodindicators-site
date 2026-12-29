@@ -167,7 +167,7 @@ window.CG_PRODUCTS = [
     id: "autotune",
     name: "CrazyGood AutoTune",
     art: "autotune",
-    price: "$125",
+    price: "$129",
     payhip: "298hv",         // https://payhip.com/b/298hv
     choosePlatform: true,    // Payhip has a version per platform; each purchase is for one of them
     image: "",
