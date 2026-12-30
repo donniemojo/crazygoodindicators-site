@@ -62,7 +62,7 @@
           "Nothing is traded: this only measures the alerts.</p>" +
           "<p>" + (!k ? "Not set up yet." : "Key created " + esc(J.when(k.created_at)) + " · " +
             (k.last_used_at ? "last alert " + esc(J.when(k.last_used_at)) : "no alerts received yet")) + "</p>" +
-          (newKey ? steps(newKey) : "") +
+          (newKey || k ? steps(newKey) : "") +
           "<div class='op-actions'><button class='btn btn-primary' type='button' id='sg-new'>" +
             (k ? "Replace key" : "Set up") + "</button>" +
             (k ? "<button class='jr-mini' type='button' id='sg-off'>Turn off</button>" : "") +
@@ -98,8 +98,8 @@
         "<button class='jr-mini' type='button' data-copy='" + esc(value) + "'>Copy</button></div>";
     }
     function steps(key) {
-      return "<p><b>Your key is shown only once.</b> If you lose it, replace it and update the macro.</p>" +
-        copyRow("URL", ENDPOINT) + copyRow("key", key) +
+      return (key ? "<p><b>Your key is shown only once.</b> If you lose it, replace it and update the macro.</p>" : "") +
+        copyRow("URL", ENDPOINT) + (key ? copyRow("key", key) : "<p class='faint'>Your key was shown when you created it. Lost it? Tap <b>Replace key</b> and paste the new one into the macro.</p>") +
         "<ol class='sg-steps'>" +
         "<li>On the Android phone, install <b>MacroDroid</b> and the <b>Discord</b> app, sign in to Discord, and turn on " +
           "notifications for the alert channel (Notification Settings → All Messages).</li>" +
