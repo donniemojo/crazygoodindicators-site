@@ -110,12 +110,23 @@
         "<li>Open the <b>Query Parameters</b> tab and add four:<br>" +
           "<code>key</code> = your key above<br>" +
           "<code>provider</code> = a name for this alert service (e.g. <i>Discord Alerts</i>)<br>" +
-          "<code>title</code> = the <i>Notification title</i> magic text<br>" +
-          "<code>text</code> = the <i>Notification text</i> magic text<br>" +
-          "<span class='faint'>Tap the … / magic text button next to the value and pick the notification title and text.</span></li>" +
+          "<code>title</code> = <code>[not_title]</code> (magic text: <i>Notification title</i>)<br>" +
+          "<code>text</code> = <code>[notification]</code> (magic text: <i>Notification text</i>)<br>" +
+          "<span class='faint'>Magic text is MacroDroid's placeholders: they're replaced with the notification's own words when it runs. " +
+          "Tap the … (or tag) button beside the value box and pick <i>Notification title</i> / <i>Notification text</i>, or type them exactly as shown.</span></li>" +
         "<li>Save the macro. In MacroDroid settings, exclude it from battery optimization so Android doesn't pause it.</li>" +
-        "<li>To track a second service, copy the macro and change <code>provider</code> and the <i>Contains</i> filter.</li>" +
         "</ol>" +
+        "<h3 class='op-h3'>More than one alert provider</h3>" +
+        "<p>Each provider gets its own row in the stats above. To add one, long-press the macro in MacroDroid → <b>Clone</b>, then:</p>" +
+        "<ul class='sg-steps'>" +
+        "<li>Change the trigger's <i>Contains</i> filter to something only in that provider's alerts (their channel or name).</li>" +
+        "<li>Change <code>provider</code> to the new name. Keep the same <code>key</code>: one key works for every provider.</li>" +
+        "<li>Spell each provider name the same every time. It's how exit alerts (\u201cClosed MES\u201d, \u201cStopped out\u201d) find the right open trade, " +
+          "and \u201cAlpha Trades\u201d and \u201calpha trades\u201d would count as two providers.</li>" +
+        "<li>Make the filters distinct: a notification that matches two macros is counted for both providers.</li>" +
+        "<li>If several callers post in one channel, use each caller's name as the filter so each gets credit for their own alerts.</li>" +
+        "<li>MacroDroid's free version allows only a few macros; tracking many providers may need the paid version.</li>" +
+        "</ul>" +
         "<p class='faint'>Alerts it can't read (no symbol or side) show up below under <b>Needs a look</b> so you can fill them in. " +
         "Index futures are graded with SPY / QQQ / IWM / DIA minute data scaled to futures prices, so the result can be off by a " +
         "tick or two, and moves between 8 PM and 4 AM ET aren't seen until the morning. If no stop or target is hit in 24 hours, " +
