@@ -120,7 +120,7 @@
       rh.hidden = false; showRh();
     });
     function showRh(newKey) {
-      sb.from("import_keys").select("created_at,last_used_at").eq("user_id", uid).maybeSingle().then(function (r) {
+      sb.from("import_keys").select("created_at,last_used_at").eq("user_id", uid).eq("label", "robinhood").maybeSingle().then(function (r) {
         var k = r.data;
         var status = !k ? "Not set up yet."
           : "Import key created " + esc(J.when(k.created_at)) + " · " +
@@ -139,7 +139,7 @@
         var off = rh.querySelector("#op-rh-off");
         if (off) off.onclick = function () {
           if (off.textContent !== "Sure?") { off.textContent = "Sure?"; off.classList.add("danger"); return; }
-          sb.from("import_keys").delete().eq("user_id", uid).then(function () { showRh(); });
+          sb.from("import_keys").delete().eq("user_id", uid).eq("label", "robinhood").then(function () { showRh(); });
         };
         var copy = rh.querySelector("#op-rh-copy");
         if (copy) copy.onclick = function () {
@@ -155,8 +155,8 @@
       var key = "cgi_" + Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
       crypto.subtle.digest("SHA-256", new TextEncoder().encode(key)).then(function (d) {
         var hash = Array.from(new Uint8Array(d)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-        return sb.from("import_keys").upsert({ user_id: uid, key_hash: hash, created_at: new Date().toISOString(), last_used_at: null },
-                                             { onConflict: "user_id" });
+        return sb.from("import_keys").upsert({ user_id: uid, label: "robinhood", key_hash: hash, created_at: new Date().toISOString(), last_used_at: null },
+                                             { onConflict: "user_id,label" });
       }).then(function (r) {
         if (r && r.error) { var e = rh.querySelector("#op-rh-err"); e.textContent = r.error.message; e.hidden = false; return; }
         showRh(key);

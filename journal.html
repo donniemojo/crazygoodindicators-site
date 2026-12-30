@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Journal">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="assets/style.css?v=11">
-  <link rel="stylesheet" href="assets/journal.css?v=7">
+  <link rel="stylesheet" href="assets/journal.css?v=8">
   <title>Trade journal · Crazy Good Indicators</title>
 </head>
 <body data-page="journal">
@@ -26,8 +26,9 @@
   <script src="assets/site.js?v=13"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
   <script src="assets/journal-config.js?v=1"></script>
-  <script src="assets/journal.js?v=7"></script>
-  <script src="assets/journal-options.js?v=7"></script>
+  <script src="assets/journal.js?v=8"></script>
+  <script src="assets/journal-options.js?v=8"></script>
+  <script src="assets/journal-signals.js?v=1"></script>
   <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});</script>
   <script>
   (function () {
@@ -49,6 +50,7 @@
         '<div class="faint jr-note" id="c-note" hidden>Totals include options trades</div>' +
         '<div class="jr-box"><h2>Open positions <span class="sub">live</span></h2><div class="jr-scroll" id="positions"></div></div>' +
         '<div class="jr-box" id="options"></div>' +
+        '<div class="jr-box" id="signals"></div>' +
         '<div class="jr-box"><h2>Trades <span class="sub">last 30 days · gross, before commissions</span></h2><div class="jr-scroll" id="trades"></div></div>' +
         '<div class="jr-box"><h2>Activity <span class="sub">orders and fills</span></h2><div class="jr-scroll" id="events"></div></div>';
       J.signOutButton(document.getElementById("signout"));
@@ -142,9 +144,11 @@
       load();
       J.live("journal-" + uid, ["positions", "trade_events", "devices"], load);
       J.live("journal-opt-" + uid, ["options_positions"], loadOptions);
+      var loadSignals = window.CGS.mount(document.getElementById("signals"), uid);
+      J.live("journal-sig-" + uid, ["signals"], loadSignals);
       // Coming back to the app (iPhone pauses it in the background): refresh right away.
       document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") { load(); loadOptions(); }
+        if (document.visibilityState === "visible") { load(); loadOptions(); loadSignals(); }
       });
     });
   })();

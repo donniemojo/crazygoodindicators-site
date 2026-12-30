@@ -127,3 +127,17 @@
 }
 .jr-signin #jr-code:placeholder-shown { letter-spacing: normal; font-size: 16px; }
 .jr-top .who #notify-btn { white-space: nowrap; }
+
+/* Alert signals */
+#signals h2 select.jr-mini { margin-left: auto; }
+.bk.warn { color: #ffb020; }
+.sg-copy { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+.sg-copy code { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 12px; word-break: break-all; flex: 1 1 260px; }
+.sg-steps { font-size: 14px; padding-left: 20px; margin: 10px 0; }
+.sg-steps li { margin: 6px 0; line-height: 1.45; }
+.sg-steps code, .op-rh p code { font-size: 12px; }
+.sg-raw { max-width: 360px; font-size: 13px; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
+.sg-fix { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.sg-fix input, .sg-fix select { width: 6.5em; padding: 4px 6px; font-size: 13px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
+@media (max-width: 640px) { .sg-raw { max-width: 200px; } }
+#signals h2 select.jr-mini + .jr-mini { margin-left: 8px; }
