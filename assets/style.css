@@ -292,3 +292,6 @@ section.alt { background: var(--bg-2); border-top: 1px solid var(--line); border
 }
 
 .credit { color: var(--muted); font-size: 15px; margin-top: 18px; }
+
+.bundle .bonus { margin-top: 12px; }
+.bundle .bonus strong { color: #9be22d; }

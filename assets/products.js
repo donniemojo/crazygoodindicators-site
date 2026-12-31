@@ -26,6 +26,7 @@ window.CG_SITE = {
   bundle: {                  // "everything" bundle; shown when it has a price or a payhip code
     name: "The Complete Collection",
     blurb: "Bands, Ergodic Bands, Pesavento Patterns, RSI Levels, Delta Bubbles, ZigZag Swing Delta and Adaptive Candles: every platform version of all seven, plus every future update.",
+    bonus: ["VWAP", "RSI", "TRAMA", "RSI Zones"],   // extra indicators that only come with the bundle
     price: "$299",
     payhip: "tJ03z"               // leave "" to show the bundle with a "Coming soon" button
   }
