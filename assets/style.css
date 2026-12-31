@@ -290,3 +290,5 @@ section.alt { background: var(--bg-2); border-top: 1px solid var(--line); border
   .product-art canvas, .product-art img { height: 280px; }
   .bundle { padding: 28px; }
 }
+
+.credit { color: var(--muted); font-size: 15px; margin-top: 18px; }
