@@ -197,8 +197,7 @@ window.CG_PRODUCTS = [
     art: "candles",
     free: true,
     price: "Free",
-    payhip: "",
-    download: "assets/downloads/CrazyGood-Volume-Zones.zip",   // direct download, not sold on Payhip (non-commercial license)
+    payhip: "ZNEQc",         // https://payhip.com/b/ZNEQc ($0 product; non-commercial license, keep it free)
     credit: { text: "Based on “High Volume Pivot Support & Resistance Zones” by BigBeluga, adapted with an RSI read, a volume profile and versions for other platforms.", url: "https://www.tradingview.com/script/AFbHxgBM/", license: "CC BY-NC-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-nc-sa/4.0/" },
     image: "assets/img/volume-zones.jpg",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],

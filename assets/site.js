@@ -115,12 +115,11 @@
       '<div class="product-info"><h1>' + esc(p.name) + '</h1><p class="summary">' + esc(p.summary) + "</p>" +
       badges(p) +
       '<div class="buybox" style="margin-top:22px">' + (p.price ? '<span class="price">' + esc(p.price) + "</span>" : "") +
-      (p.download ? '<a class="btn btn-primary" href="' + esc(p.download) + '" download>Download free</a><small>Free · direct download, no email needed</small></div>' :
       (p.choosePlatform ? productPageButton(p.payhip, p.free ? "Choose your platform · free" : "Choose your platform")
                         : buyButton(p.payhip, p.free ? "Download free" : "Buy now")) +
       (p.choosePlatform ? "<small>Opens Payhip: pick your platform's version, then " + (p.free ? "enter your email for the download" : "check out") + "</small></div>"
        : p.free ? "<small>Free · enter your email and Payhip sends the download</small></div>"
-              : "<small>All " + p.platforms.length + " platform versions included · instant download · secure payment by Payhip</small></div>")) +
+              : "<small>All " + p.platforms.length + " platform versions included · instant download · secure payment by Payhip</small></div>") +
       "</div></div></div></section>" +
       '<section><div class="wrap two-col"><div><div class="eyebrow">What it does</div><h2 style="font-size:28px;margin:10px 0 20px">Features</h2>' +
       '<ul class="features">' + p.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" +
