@@ -141,3 +141,4 @@
 .sg-fix input, .sg-fix select { width: 6.5em; padding: 4px 6px; font-size: 13px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
 @media (max-width: 640px) { .sg-raw { max-width: 200px; } }
 #signals h2 select.jr-mini + .jr-mini { margin-left: 8px; }
+.sg-det { margin: 8px 0; } .sg-det summary { cursor: pointer; padding: 4px 0; }
