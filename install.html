@@ -7,9 +7,9 @@
   <link rel="icon" href="assets/img/favicon-64.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/icon-256.png">
   <meta property="og:image" content="assets/img/logo-1200.png">
-  <link rel="stylesheet" href="assets/style.css?v=11">
+  <link rel="stylesheet" href="assets/style.css?v=12">
   <title>Install guide · Crazy Good Indicators</title>
-  <meta name="description" content="How to install Crazy Good Indicators on TradingView, NinjaTrader 8, thinkorswim and Quantower.">
+  <meta name="description" content="How to install Crazy Good Indicators on TradingView, NinjaTrader 8, thinkorswim, Quantower and Webull.">
 </head>
 <body data-page="install">
   <main>
@@ -18,7 +18,7 @@
         <div class="section-head" style="margin-bottom:0">
           <div class="eyebrow">Install guide</div>
           <h2>Get set up on your platform</h2>
-          <p>After checkout you'll receive a download with a folder for each platform, or just the files for the platform you chose. Pick yours below.</p>
+          <p>After checkout you'll receive a download with a folder for each platform. Every version is included, so pick yours below.</p>
         </div>
       </div>
     </section>
@@ -61,11 +61,22 @@
             <li>Delta-based indicators need <strong>Volume analysis</strong> data, which Quantower loads automatically for the chart.</li>
           </ol>
         </div>
+        <div class="box" id="webull">
+          <h2>Webull Desktop</h2>
+          <ol>
+            <li>Open the <code>.txt</code> file from the Webull folder and copy all of its text.</li>
+            <li>In Webull Desktop, open the script editor and create a <strong>New Indicator</strong>.</li>
+            <li>Delete the sample code, paste, then save. If you're asked to choose, pick indicator, not strategy.</li>
+            <li>Add it to your chart. Settings are in the indicator's <strong>Inputs</strong> tab, and colors in its <strong>Style</strong> tab.</li>
+            <li>To update later, paste the new code over the old, save, then remove the indicator from the chart and add it again.</li>
+          </ol>
+          <p><strong>Quantum Pivots</strong> comes as two files on Webull: the pivots, and a statistics panel that opens in its own pane.</p>
+        </div>
       </div>
     </section>
   </main>
-  <script src="assets/products.js?v=18"></script>
+  <script src="assets/products.js?v=19"></script>
   <script src="assets/art.js?v=11"></script>
-  <script src="assets/site.js?v=13"></script>
+  <script src="assets/site.js?v=14"></script>
 </body>
 </html>

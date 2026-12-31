@@ -88,6 +88,23 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue-2); }
 
+/* ── Webull ── */
+.chip-new { color: #d9f5a8; border-color: rgba(155, 226, 45, 0.45); }
+.chip-new:hover { border-color: #9be22d; text-decoration: none; }
+.chip-new .dot { background: #9be22d; }
+.badge.badge-new { color: #d9f5a8; border-color: rgba(155, 226, 45, 0.45); }
+.webull-band { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.webull-band h2 { font-size: 36px; line-height: 1.15; margin: 10px 0 12px; letter-spacing: -0.6px; }
+.webull-band p { color: var(--muted); margin: 0 0 24px; font-size: 17px; }
+.webull-list { display: grid; gap: 10px; }
+.webull-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 18px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); color: var(--text);
+}
+.webull-item:hover { border-color: #9be22d; text-decoration: none; }
+.webull-item span { color: var(--muted); white-space: nowrap; }
+.note.note-webull { border-color: rgba(155, 226, 45, 0.45); }
+
 /* ── sections ── */
 section { padding: 84px 0; }
 section.alt { background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -254,7 +271,7 @@ section.alt { background: var(--bg-2); border-top: 1px solid var(--line); border
 
 /* ── responsive ── */
 @media (max-width: 960px) {
-  .hero .wrap, .product-layout, .two-col, .bundle { grid-template-columns: 1fr; }
+  .hero .wrap, .product-layout, .two-col, .bundle, .webull-band { grid-template-columns: 1fr; }
   .hero h1 { font-size: 42px; }
   .grid, .steps { grid-template-columns: 1fr 1fr; }
   .grid .card-cta:nth-child(3n+2) { grid-column: auto; }

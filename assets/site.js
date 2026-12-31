@@ -33,7 +33,7 @@
       '<p class="disclaimer"><strong>Risk disclaimer.</strong> Trading futures, forex, stocks and options involves substantial risk of loss and is not suitable for every investor. ' +
       "Indicators are analysis tools only; they do not give financial advice, and past performance is not indicative of future results. " +
       "You are solely responsible for your trading decisions.</p>" +
-      '<p class="disclaimer">TradingView, NinjaTrader, thinkorswim and Quantower are trademarks of their respective owners. ' + esc(SITE.brand) +
+      '<p class="disclaimer">TradingView, NinjaTrader, thinkorswim, Quantower and Webull are trademarks of their respective owners. ' + esc(SITE.brand) +
       " is not affiliated with or endorsed by them.</p>" +
       '<p class="disclaimer">© ' + year + " " + esc(SITE.brand) + ". All rights reserved.</p>" +
       "</div></footer>";
@@ -41,7 +41,7 @@
 
   function badges(p) {
     return '<div class="badges">' + p.platforms.map(function (k) {
-      return '<span class="badge" title="' + esc(PLATFORMS[k].name) + '">' + esc(PLATFORMS[k].short) + "</span>";
+      return '<span class="badge' + (PLATFORMS[k].isNew ? " badge-new" : "") + '" title="' + esc(PLATFORMS[k].name) + '">' + esc(PLATFORMS[k].short) + "</span>";
     }).join("") + "</div>";
   }
 
@@ -75,8 +75,8 @@
   // fills the last row of the grid
   function extraCard() {
     return '<article class="card card-cta"><div class="body"><div class="eyebrow">Every platform</div>' +
-      "<h3>One purchase, all your charts</h3><p>Most indicators include every platform version listed on their page, plus free updates. " +
-      "Trade TradingView at home and NinjaTrader or Quantower at the desk with the same tools.</p>" +
+      "<h3>One purchase, every version</h3><p>Every indicator comes with all the platform versions listed on its page, plus free updates. " +
+      "Chart on TradingView or Webull and trade from NinjaTrader or Quantower with the same tools.</p>" +
       '<div class="meta"><a class="btn btn-ghost" href="install.html">See the install guide</a></div></div></article>';
   }
 
@@ -119,18 +119,28 @@
                         : buyButton(p.payhip, p.free ? "Download free" : "Buy now")) +
       (p.choosePlatform ? "<small>Opens Payhip: pick your platform's version, then " + (p.free ? "enter your email for the download" : "check out") + "</small></div>"
        : p.free ? "<small>Free · enter your email and Payhip sends the download</small></div>"
-              : "<small>Instant download after checkout · secure payment by Payhip</small></div>") +
+              : "<small>All " + p.platforms.length + " platform versions included · instant download · secure payment by Payhip</small></div>") +
       "</div></div></div></section>" +
       '<section><div class="wrap two-col"><div><div class="eyebrow">What it does</div><h2 style="font-size:28px;margin:10px 0 20px">Features</h2>' +
       '<ul class="features">' + p.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" +
-      (p.note ? '<div class="note">' + esc(p.note) + "</div>" : "") + "</div>" +
+      (p.note ? '<div class="note">' + esc(p.note) + "</div>" : "") +
+      (p.webull ? '<div class="note note-webull"><strong>New: on Webull Desktop.</strong> ' + esc(p.webull) + "</div>" : "") + "</div>" +
       '<div><div class="eyebrow">Platforms</div><h2 style="font-size:28px;margin:10px 0 20px">What you get</h2>' +
       '<div class="platform-list">' + rows + "</div>" +
-      '<p style="color:var(--muted);margin-top:18px">' + (p.free ? "Free for every platform listed." : onePlatform ? "Each purchase is for the one platform you choose." : "One purchase includes every platform version listed.") +
+      '<p style="color:var(--muted);margin-top:18px">' + (p.free ? "Free for every platform listed." : onePlatform ? "Each purchase is for the one platform you choose." : "One purchase includes every platform version listed, plus free updates.") +
       ' See the <a href="install.html">install guide</a>.</p>' +
       "</div></div></section>" +
       '<section class="alt"><div class="wrap"><div class="section-head"><div class="eyebrow">More tools</div><h2>You might also like</h2></div>' +
       '<div class="grid">' + others + "</div></div></section>";
+  }
+
+  // Home page section listing the products that run on Webull
+  function renderWebull(root) {
+    var list = PRODUCTS.filter(function (p) { return p.platforms.indexOf("webull") >= 0; });
+    root.innerHTML = list.map(function (p) {
+      return '<a class="webull-item" href="indicator.html?id=' + encodeURIComponent(p.id) + '"><strong>' + esc(p.name) + "</strong><span>" +
+        esc(p.price || "Details") + " →</span></a>";
+    }).join("");
   }
 
   function renderBundle(root) {
@@ -150,6 +160,9 @@
     var premiumGrid = document.getElementById("premium-grid"), freeGrid = document.getElementById("free-grid");
     if (premiumGrid) premiumGrid.innerHTML = premium.map(card).join("") + (premium.length % 3 ? extraCard() : "");
     if (freeGrid) freeGrid.innerHTML = free.map(card).join("");
+
+    var webull = document.getElementById("webull-list");
+    if (webull) renderWebull(webull);
 
     var bundle = document.getElementById("bundle");
     if (bundle) renderBundle(bundle);

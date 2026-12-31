@@ -7,23 +7,25 @@
 //  price:   text shown on the page, e.g. "$49". Leave "" to hide it.
 //  image:   optional screenshot path, e.g. "assets/img/bands.png".
 //           Leave "" to show the built-in illustration.
-//  platforms: any of "tradingview", "ninjatrader", "thinkorswim", "quantower".
+//  platforms: any of "tradingview", "ninjatrader", "thinkorswim", "quantower", "webull".
+//  webull:  one or two sentences on what differs on Webull; shown on the product page.
 //  free:    true for a $0 Payhip product: shows "Free" and a "Download free" button.
 //  choosePlatform: true when the Payhip product has a version per platform (variants). The button
 //           then opens the Payhip product page so the buyer picks a version, instead of going
-//           straight to checkout (which would use the first version).
+//           straight to checkout (which would use the first version). Not used now: every purchase
+//           includes all versions.
 // ─────────────────────────────────────────────────────────────────────────────
 
 window.CG_SITE = {
   brand: "Crazy Good Indicators",
-  tagline: "Professional trading indicators for TradingView, NinjaTrader, thinkorswim and Quantower.",
+  tagline: "Professional trading indicators for TradingView, NinjaTrader, thinkorswim, Quantower and now Webull. One purchase includes every version.",
   supportEmail: "",          // e.g. "support@yourdomain.com" — shown in the footer when set
   freeGuide: {               // free PDF lead magnet (free-guide.html); a $0 Payhip product collects the email
     payhip: "7WsnK"          // from https://payhip.com/b/7WsnK — set to "" to show "Coming soon" instead
   },
   bundle: {                  // "everything" bundle; shown when it has a price or a payhip code
     name: "The Complete Collection",
-    blurb: "All seven indicators on every platform they support, with every future update.",
+    blurb: "Bands, Ergodic Bands, Pesavento Patterns, RSI Levels, Delta Bubbles, ZigZag Swing Delta and Adaptive Candles: every platform version of all seven, plus every future update.",
     price: "$299",
     payhip: ""               // leave "" to show the bundle with a "Coming soon" button
   }
@@ -33,7 +35,8 @@ window.CG_PLATFORMS = {
   tradingview: { name: "TradingView", short: "TV" },
   ninjatrader: { name: "NinjaTrader 8", short: "NT8" },
   thinkorswim: { name: "thinkorswim", short: "TOS" },
-  quantower:   { name: "Quantower", short: "QT" }
+  quantower:   { name: "Quantower", short: "QT" },
+  webull:      { name: "Webull Desktop", short: "Webull", isNew: true }
 };
 
 window.CG_PRODUCTS = [
@@ -44,7 +47,8 @@ window.CG_PRODUCTS = [
     price: "$79",
     payhip: "",
     image: "",
-    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower", "webull"],
+    webull: "Webull can't shade between bands on past bars, so the bands are drawn as colored lines instead of filled ribbons. The bands are centred and the newest bars keep adjusting; there is no non-repainting mode on Webull.",
     summary: "Three layers of centred TMA bands drawn as blue and gray ribbons, so stretched price is obvious at a glance.",
     features: [
       "Centred triangular moving average with three ATR band layers",
@@ -62,7 +66,8 @@ window.CG_PRODUCTS = [
     price: "$129",
     payhip: "",
     image: "",
-    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower", "webull"],
+    webull: "The bands are drawn as colored lines instead of filled ribbons, there is no non-repainting mode, and there are no alerts. Divergences, ratio lines, EXH and P+M tags are included.",
     summary: "Blau's Ergodic oscillator wrapped in the Crazy Good band ribbons, with divergences and Pesavento ratio patterns on the oscillator itself.",
     features: [
       "Ergodic (double-smoothed TSI) with signal line in a lower panel",
@@ -80,7 +85,8 @@ window.CG_PRODUCTS = [
     price: "$129",
     payhip: "",
     image: "",
-    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower", "webull"],
+    webull: "Swings, ratio lines, confluence counts, swing labels and the Fibonacci forecast are included. The permission layer is not available on Webull.",
     summary: "Modelled on Larry Pesavento's classic study: swings, dotted Fibonacci ratio lines between peaks, and confluence where ratios stack up.",
     features: [
       "Swing engine by size (points, ticks, percent or auto ATR) or Gann 1–5 bar",
@@ -98,7 +104,8 @@ window.CG_PRODUCTS = [
     price: "$99",
     payhip: "",
     image: "",
-    platforms: ["ninjatrader", "thinkorswim", "quantower"],
+    platforms: ["ninjatrader", "thinkorswim", "quantower", "webull"],
+    webull: "Each timeframe is built from your chart's own candles, so it can't be shorter than the chart's timeframe, and 4-hour levels need enough history on the chart.",
     summary: "Static support and resistance from RSI divergences on the 4H, 15m and 5m, drawn on any chart you trade.",
     features: [
       "Regular and hidden RSI divergences on three timeframes at once",
@@ -169,9 +176,9 @@ window.CG_PRODUCTS = [
     art: "autotune",
     price: "$129",
     payhip: "298hv",         // https://payhip.com/b/298hv
-    choosePlatform: true,    // Payhip has a version per platform; each purchase is for one of them
     image: "",
-    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower", "webull"],
+    webull: "On Webull it is an indicator: it draws the signals, stop, take profits, position size and backtest results, but doesn't place orders or send alerts. Automatic mode searches again when the chart reloads, so past trades can change.",
     summary: "Buy and sell signals with the stop, up to four take profits and the position size already worked out, plus an automatic search that tunes the settings to your chart.",
     features: [
       "Five signal engines: EMA Cross, SuperTrend, UT Bot, Breakout and RSI Reversal",
@@ -210,9 +217,9 @@ window.CG_PRODUCTS = [
     free: true,
     price: "Free",
     payhip: "g7etQ",         // https://payhip.com/b/g7etQ ($0 product)
-    choosePlatform: true,    // Payhip has a version per platform
     image: "",
-    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower", "webull"],
+    webull: "The statistics panel is a second indicator that opens in its own pane, and there are no alerts. Analysis periods run from 15 minutes to 1 week.",
     summary: "Statistical pivot zones around the SAND line, the previous period's volume point of control, showing how far price usually travels each period.",
     features: [
       "SAND line from the previous analysis period's volume point of control",
@@ -231,7 +238,6 @@ window.CG_PRODUCTS = [
     free: true,
     price: "Free",
     payhip: "nqlJQ",         // https://payhip.com/b/nqlJQ ($0 product)
-    choosePlatform: true,    // Payhip has a version per platform
     image: "assets/img/drag-bracket.jpg",
     platforms: ["ninjatrader", "quantower"],
     summary: "Click and drag your stop loss and take profits straight out of the position line, TradingView-style, with multiple ATM-style targets and live risk and reward on every line.",
