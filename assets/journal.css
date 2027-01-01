@@ -142,3 +142,12 @@
 @media (max-width: 640px) { .sg-raw { max-width: 200px; } }
 #signals h2 select.jr-mini + .jr-mini { margin-left: 8px; }
 .sg-det { margin: 8px 0; } .sg-det summary { cursor: pointer; padding: 4px 0; }
+
+/* Installed app (after the phone rules, which would otherwise drop the notch padding):
+   keep the page clear of the status bar and give the bar a solid background so content
+   doesn't show through it blurred while scrolling. */
+@media (display-mode: standalone) {
+  .jr { padding-top: calc(env(safe-area-inset-top) + 14px); padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+  body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top);
+    background: var(--bg, #0b0f17); z-index: 1000; pointer-events: none; }
+}
