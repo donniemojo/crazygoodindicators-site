@@ -77,7 +77,9 @@
       '<h2>Alert signals <span class="sub">Discord alerts from your phone · futures, crypto &amp; options · graded automatically</span>' +
         '<select class="jr-mini" id="sg-days"><option value="7">7 days</option><option value="30" selected>30 days</option>' +
         '<option value="90">90 days</option><option value="3650">All</option></select>' +
+        '<button class="jr-mini" id="sg-ins-btn" type="button">Insurance</button>' +
         '<button class="jr-mini" id="sg-setup-btn" type="button">Phone setup</button></h2>' +
+      '<div class="op-rh" id="sg-ins" hidden></div>' +
       '<div class="op-rh" id="sg-setup" hidden></div>' +
       '<div class="jr-scroll" id="sg-stats"></div>' +
       '<div class="jr-scroll" id="sg-trades"></div>' +
@@ -92,6 +94,48 @@
       if (!setup.hidden) { setup.hidden = true; return; }
       setup.hidden = false; showSetup();
     });
+
+    // ---- insurance settings (options alerts on SPY / QQQ / IWM, used by the Discord buttons) ----
+    var ins = box.querySelector("#sg-ins");
+    box.querySelector("#sg-ins-btn").addEventListener("click", function () {
+      if (!ins.hidden) { ins.hidden = true; return; }
+      ins.hidden = false; showInsurance();
+    });
+    var INS_DEFAULT = { strength_pct: 50, size_mode: "fit", option_qty: 2, eval_cost: 100, max_loss: 1000, ins_expiry: "0dte", ins_strike: "atm" };
+    function showInsurance() {
+      sb.from("insurance_settings").select("*").eq("user_id", uid).maybeSingle().then(function (r) {
+        var v = Object.assign({}, INS_DEFAULT, r.data || {});
+        var opt = function (val, label, cur) { return '<option value="' + val + '"' + (String(cur) === val ? " selected" : "") + ">" + label + "</option>"; };
+        ins.innerHTML =
+          "<h3>Insurance for options alerts</h3>" +
+          '<p class="faint">On a SPY / QQQ / IWM options alert, the Discord message has two insurance buttons. Each one shows the plan ' +
+          "with live prices first, and nothing is placed until you tap Confirm.</p>" +
+          "<h4>Options trade + futures insurance</h4>" +
+          '<p class="faint">Webull buys the alert\'s calls or puts. NinjaTrader takes the other side in MES / MNQ / M2K, offsetting part of their move.</p>' +
+          '<label>Insurance strength <input data-i="strength_pct" type="number" min="5" max="200" step="5" value="' + esc(v.strength_pct) + '" style="width:5em"> %</label>' +
+          '<span class="faint"> 100% = delta neutral at entry; 25–50% keeps most of the upside.</span><br>' +
+          '<label>Sizing <select data-i="size_mode">' + opt("fit", "fit the options to whole futures contracts (exact %)", v.size_mode) +
+            opt("keep", "keep my options size and round the futures", v.size_mode) + "</select></label> " +
+          '<label class="faint">my options size <input data-i="option_qty" type="number" min="1" max="5" step="1" value="' + esc(v.option_qty) + '" style="width:4em"></label>' +
+          "<h4>Futures trade + eval insurance</h4>" +
+          '<p class="faint">NinjaTrader takes the futures trade (your usual size). Webull buys a few opposite options, sized so that if the futures lose your max loss, the options gain enough to pay for a new eval.</p>' +
+          '<label>Eval cost $<input data-i="eval_cost" type="number" min="1" step="1" value="' + esc(v.eval_cost) + '" style="width:6em"></label> ' +
+          '<label>Futures max loss $<input data-i="max_loss" type="number" min="1" step="1" value="' + esc(v.max_loss) + '" style="width:7em"></label><br>' +
+          '<label>Insurance options <select data-i="ins_expiry">' + opt("0dte", "0DTE", v.ins_expiry) + opt("next", "next expiry", v.ins_expiry) +
+            opt("friday", "Friday", v.ins_expiry) + "</select></label> " +
+          '<select data-i="ins_strike">' + opt("atm", "at the money", v.ins_strike) + opt("otm1", "1 strike out of the money (cheaper)", v.ins_strike) + "</select>" +
+          '<p><button class="btn btn-primary" data-act="ins-save" type="button">Save</button> <span class="jr-msg" id="sg-ins-msg"></span></p>' +
+          '<p class="faint">Webull buys at most 5 options per order. Neither side gets a stop: use Trim ½ / Close, which act on both.</p>';
+        ins.querySelector('[data-act="ins-save"]').addEventListener("click", function () {
+          var g = function (k) { return ins.querySelector('[data-i="' + k + '"]').value; }, msg = ins.querySelector("#sg-ins-msg");
+          var row = { user_id: uid, strength_pct: +g("strength_pct"), size_mode: g("size_mode"), option_qty: Math.min(5, Math.max(1, parseInt(g("option_qty"), 10) || 1)),
+            eval_cost: +g("eval_cost"), max_loss: +g("max_loss"), ins_expiry: g("ins_expiry"), ins_strike: g("ins_strike"), updated_at: new Date().toISOString() };
+          if (!(row.strength_pct > 0 && row.strength_pct <= 200)) { msg.textContent = "Strength: 5 to 200%"; return; }
+          if (!(row.eval_cost > 0 && row.max_loss > 0)) { msg.textContent = "Eval cost and max loss must be above $0"; return; }
+          sb.from("insurance_settings").upsert(row).then(function (r2) { msg.textContent = r2.error ? r2.error.message : "Saved"; });
+        });
+      });
+    }
 
     // ---- MacroDroid setup ----
     function showSetup(newKey) {
