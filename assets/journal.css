@@ -151,3 +151,8 @@
   body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top);
     background: var(--bg, #0b0f17); z-index: 1000; pointer-events: none; }
 }
+.sg-take td { background: rgba(80,120,255,.06); }
+.sg-take .sg-fix { gap: 8px; }
+.sg-take label { display: inline-flex; gap: 4px; align-items: center; }
+.btn.jr-take { padding: 4px 10px; font-size: 13px; margin-right: 6px; }
+.sg-kid { font-size: 12px; margin-top: 2px; }

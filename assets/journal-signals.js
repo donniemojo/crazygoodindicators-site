@@ -30,6 +30,10 @@
     if (s.leverage) t += ' <span class="bk">' + esc(num(s.leverage)) + "x</span>";
     return t;
   }
+  // Mini <-> micro contracts that trade at the same price, for "Take trade".
+  var PAIR = { NQ: "MNQ", MNQ: "NQ", ES: "MES", MES: "ES", RTY: "M2K", M2K: "RTY", YM: "MYM", MYM: "YM",
+               GC: "MGC", MGC: "GC", CL: "MCL", MCL: "CL", SI: "SIL", SIL: "SI", "6E": "M6E", M6E: "6E" };
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function sideHtml(s) { return s ? J.sideHtml(s) : '<span class="faint">?</span>'; }
   function hex(bytes) { return Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, "0"); }).join(""); }
 
@@ -58,7 +62,7 @@
   }
 
   function mount(box, uid) {
-    var days = 30, rows = [], byId = {};
+    var days = 30, rows = [], byId = {}, trades = [], tradeById = {}, accounts = [];
     box.innerHTML =
       '<h2>Alert signals <span class="sub">Discord alerts from your phone · futures, crypto &amp; options · graded automatically</span>' +
         '<select class="jr-mini" id="sg-days"><option value="7">7 days</option><option value="30" selected>30 days</option>' +
@@ -66,6 +70,7 @@
         '<button class="jr-mini" id="sg-setup-btn" type="button">Phone setup</button></h2>' +
       '<div class="op-rh" id="sg-setup" hidden></div>' +
       '<div class="jr-scroll" id="sg-stats"></div>' +
+      '<div class="jr-scroll" id="sg-trades"></div>' +
       '<div class="jr-scroll" id="sg-review"></div>' +
       '<div class="jr-scroll" id="sg-open"></div>' +
       '<div class="jr-scroll" id="sg-closed"></div>' +
@@ -194,6 +199,80 @@
           rows.forEach(function (s) { byId[s.id] = s; });
           render();
         });
+      sb.from("trade_requests").select("*").eq("user_id", uid).gte("created_at", new Date(Date.now() - 3 * 86400000).toISOString())
+        .order("id", { ascending: false }).limit(200).then(function (r) {
+          trades = r.data || []; tradeById = {};
+          trades.forEach(function (t) { tradeById[t.id] = t; });
+          renderTrades();
+        });
+      if (!accounts.length)
+        sb.from("trade_events").select("account").eq("user_id", uid).order("id", { ascending: false }).limit(500).then(function (r) {
+          var seen = {};
+          (r.data || []).forEach(function (e) { if (e.account && !seen[e.account]) { seen[e.account] = 1; accounts.push(e.account); } });
+        });
+    }
+
+    // ---- journal trades (Take trade / Trim / Close, placed by NinjaTrader) ----
+    var ST = { approved: "waiting for NinjaTrader", sent: "sent to NinjaTrader", working: "limit order working", filled: "filled",
+               done: "done", rejected: "not placed", expired: "expired", cancelled: "cancelled" };
+    function childOf(t, pred) { return trades.filter(function (c) { return c.parent_id === t.id && pred(c); }); }
+    function statusTxt(t) {
+      var st = t.status, txt = ST[st] || st;
+      if (st === "approved" && Date.now() - new Date(t.approved_at) > 65000) txt = "expired: no NinjaTrader chart picked it up";
+      if ((st === "filled" || st === "done") && t.fill_price != null) txt += " " + (t.filled_qty || "") + " @ " + num(t.fill_price);
+      if (t.result && (st === "rejected" || st === "expired" || st === "cancelled" || st === "done")) txt += ": " + t.result;
+      var cls = st === "filled" || st === "done" ? "pos" : st === "rejected" || st === "expired" ? "neg" : "faint";
+      if (st === "approved" && Date.now() - new Date(t.approved_at) > 65000) cls = "neg";
+      return '<span class="' + cls + '">' + esc(txt) + "</span>";
+    }
+    function renderTrades() {
+      var el = box.querySelector("#sg-trades");
+      var entries = trades.filter(function (t) { return t.action === "enter"; }).slice(0, 20);
+      if (!entries.length) { el.innerHTML = ""; return; }
+      el.innerHTML = '<h3 class="op-h3">Journal trades <span class="sub">trades you took from alerts · placed by NinjaTrader</span></h3>' +
+        "<table><thead><tr><th>Sent</th><th>Trade</th><th class=num>Stop</th><th class=num>Target</th><th>Status</th><th></th></tr></thead><tbody>" +
+        entries.map(function (t) {
+          var sig = t.signal_id ? byId[t.signal_id] : null;
+          var closing = childOf(t, function (c) { return c.action === "close" && /^(approved|sent|done|filled)$/.test(c.status); }).length > 0;
+          var kids = childOf(t, function () { return true; }).map(function (c) {
+            return '<div class="faint sg-kid">' + esc(c.action === "trim" ? "Trim " + Math.round((c.trim_fraction || 0.5) * 100) + "%" : "Close") +
+              " · " + statusTxt(c) + "</div>";
+          }).join("");
+          var btns = "";
+          if (t.status === "approved" && Date.now() - new Date(t.approved_at) <= 65000)
+            btns = '<button class="jr-mini" data-tact="cancel" data-tid="' + t.id + '">Cancel</button>';
+          else if (!closing && (t.status === "filled"))
+            btns = '<button class="jr-mini" data-tact="trim" data-tid="' + t.id + '">Trim ½</button>' +
+                   '<button class="jr-mini" data-tact="close" data-tid="' + t.id + '">Close</button>';
+          else if (!closing && (t.status === "working" || t.status === "sent"))
+            btns = '<button class="jr-mini" data-tact="close" data-tid="' + t.id + '" title="Cancels the entry, or closes if it filled">Cancel entry</button>';
+          return "<tr><td>" + esc(J.when(t.created_at)) + (sig ? '<span class="bk">' + esc(sig.provider) + "</span>" : "") + "</td>" +
+            "<td>" + sideHtml(t.side) + " " + esc(t.qty) + " <b>" + esc(t.instrument || t.instrument_root) + "</b>" +
+              '<span class="bk">' + esc(t.entry_type === "limit" ? "limit " + num(t.limit_price) : "market") + "</span>" +
+              (t.account ? '<span class="bk faint">' + esc(t.account) + "</span>" : "") + "</td>" +
+            '<td class="num">' + num(t.stop) + '</td><td class="num">' + num(t.target) + "</td>" +
+            "<td>" + statusTxt(t) + kids + "</td>" +
+            '<td data-tcell="' + t.id + '">' + btns + "</td></tr>";
+        }).join("") + "</tbody></table>" +
+        '<div class="faint jr-note">Each trade is placed by the Drag Bracket on a NinjaTrader chart of that instrument with ' +
+        '<b>Accept trades from the journal</b> switched on, as a manual order you approved. Trim and Close act on that chart\'s whole position.</div>';
+    }
+    function takeForm(s) {
+      var root = s.symbol, alt = PAIR[root];
+      var lastQty = store("cg-take-qty") || "1", lastAcct = store("cg-take-acct") || "";
+      var tgt = s.targets && s.targets.length ? s.targets[0] : "";
+      return '<tr class="sg-take"><td colspan="6"><div class="sg-fix" data-take="' + s.id + '">' +
+        "<b>Take trade</b> " + sideHtml(s.side) +
+        '<select data-t="root"><option>' + esc(root) + "</option>" + (alt ? "<option>" + esc(alt) + "</option>" : "") + "</select>" +
+        '<label class="faint">contracts <input data-t="qty" type="number" min="1" max="50" step="1" value="' + esc(lastQty) + '" style="width:4em"></label>' +
+        '<select data-t="acct"><option value="">chart\'s account</option>' + accounts.map(function (a) {
+          return "<option" + (a === lastAcct ? " selected" : "") + ">" + esc(a) + "</option>"; }).join("") + "</select>" +
+        '<select data-t="type"><option value="market">market</option>' + (s.entry != null ? '<option value="limit">limit ' + esc(num(s.entry)) + "</option>" : "") + "</select>" +
+        '<label class="faint">stop <input data-t="stop" type="number" step="any" value="' + esc(s.stop == null ? "" : s.stop) + '"></label>' +
+        '<label class="faint">target <input data-t="target" type="number" step="any" value="' + esc(tgt) + '"></label>' +
+        '<button class="btn btn-primary" data-act="send-take" data-id="' + s.id + '">Send to NinjaTrader</button>' +
+        '<button class="jr-mini" data-act="cancel-take" data-id="' + s.id + '">Cancel</button>' +
+        '<span class="jr-msg err" data-t="err" hidden></span></div></td></tr>';
     }
 
     function render() {
@@ -245,7 +324,9 @@
               esc(s.note || (s.raw_text || "").slice(0, 60)) + "</span></td>" +
             '<td class="num">' + num(s.entry) + '</td><td class="num">' + num(s.stop) + '</td><td class="num">' +
               (s.targets && s.targets.length ? s.targets.map(num).join(" / ") : "–") + "</td>" +
-            '<td data-cell="' + s.id + '"><button class="jr-mini" data-act="close" data-id="' + s.id + '">Close</button>' +
+            '<td data-cell="' + s.id + '">' +
+              (assetOf(s) === "future" && s.stop != null ? '<button class="btn btn-primary jr-take" data-act="take" data-id="' + s.id + '">Take trade</button>' : "") +
+              '<button class="jr-mini" data-act="close" data-id="' + s.id + '" title="Stop grading this alert at a price you enter">Mark closed</button>' +
               '<button class="jr-mini" data-act="delete" data-id="' + s.id + '">Delete</button></td></tr>';
         }).join("") + "</tbody></table>";
 
@@ -293,6 +374,8 @@
     }
 
     box.addEventListener("click", function (ev) {
+      var tb = ev.target.closest("[data-tact]");
+      if (tb) { tradeAction(tb); return; }
       var b = ev.target.closest("[data-act]");
       if (!b) return;
       var id = +b.getAttribute("data-id"), s = byId[id], act = b.getAttribute("data-act"), cell = box.querySelector('[data-cell="' + id + '"]');
@@ -313,6 +396,31 @@
         if (!isFinite(x)) return;
         update(id, { status: "closed", exit_price: x, exit_reason: "manual", closed_at: new Date().toISOString(),
                      points: s.side === "long" ? x - s.entry : s.entry - x });
+      } else if (act === "take") {
+        var row = b.closest("tr");
+        if (row.nextElementSibling && row.nextElementSibling.classList.contains("sg-take")) return;
+        row.insertAdjacentHTML("afterend", takeForm(s));
+      } else if (act === "cancel-take") {
+        var fr = b.closest("tr.sg-take"); if (fr) fr.remove();
+      } else if (act === "send-take") {
+        var form = b.closest("[data-take]"), g = function (n) { return form.querySelector('[data-t="' + n + '"]'); };
+        var err = g("err"), qty = parseInt(g("qty").value, 10), stop = parseFloat(g("stop").value), tgt = parseFloat(g("target").value);
+        var type = g("type").value, acctName = g("acct").value;
+        var fail = function (m) { err.textContent = m; err.hidden = false; };
+        if (!(qty >= 1 && qty <= 50)) return fail("Contracts: 1 to 50");
+        if (!isFinite(stop)) return fail("A stop is required");
+        var ref = s.entry != null ? +s.entry : null;
+        if (ref != null && (s.side === "long" ? stop >= ref : stop <= ref)) return fail("Stop is on the wrong side of the entry");
+        if (ref != null && isFinite(tgt) && (s.side === "long" ? tgt <= ref : tgt >= ref)) return fail("Target is on the wrong side of the entry");
+        b.disabled = true; b.textContent = "Sending…";
+        store("cg-take-qty", String(qty)); store("cg-take-acct", acctName);
+        sb.from("trade_requests").insert({ user_id: uid, signal_id: s.id, action: "enter", instrument_root: g("root").value,
+          account: acctName || null, side: s.side, qty: qty, entry_type: type, limit_price: type === "limit" ? ref : null,
+          ref_price: ref, stop: stop, target: isFinite(tgt) ? tgt : null }).then(function (r) {
+          if (r.error) { b.disabled = false; b.textContent = "Send to NinjaTrader"; return fail(r.error.message); }
+          var fr2 = b.closest("tr.sg-take"); if (fr2) fr2.remove();
+          load();
+        });
       } else if (act === "track") {
         var f = function (n) { return cell.querySelector('[data-f="' + n + '"]').value.trim(); };
         var sym = f("symbol").toUpperCase().replace(/[^A-Z0-9.]/g, ""), entry = parseFloat(f("entry"));
@@ -322,6 +430,26 @@
                      stop: isFinite(stop) ? stop : null, targets: isFinite(tgt) ? [tgt] : null });
       }
     });
+
+    function tradeAction(tb) {
+      var t = tradeById[+tb.getAttribute("data-tid")], act = tb.getAttribute("data-tact");
+      if (!t) return;
+      if (act === "cancel") {
+        sb.from("trade_requests").update({ status: "cancelled", result: "cancelled in the journal", updated_at: new Date().toISOString() })
+          .eq("id", t.id).eq("status", "approved").then(load);
+        return;
+      }
+      if (tb.textContent.indexOf("Sure?") < 0) { tb.textContent = (act === "trim" ? "Trim ½" : tb.textContent) + " · Sure?"; tb.classList.add("danger"); return; }
+      tb.disabled = true;
+      sb.from("trade_requests").insert({ user_id: uid, signal_id: t.signal_id, parent_id: t.id, action: act,
+        instrument_root: t.instrument_root, account: t.account, trim_fraction: act === "trim" ? 0.5 : null }).then(function (r) {
+          if (r.error) { tb.disabled = false; var c = box.querySelector('[data-tcell="' + t.id + '"]'); if (c) c.insertAdjacentHTML("beforeend", '<span class="bk neg">' + esc(r.error.message) + "</span>"); return; }
+          load();
+        });
+    }
+
+    // Keep "waiting for NinjaTrader" fresh so a missed request shows as expired.
+    setInterval(function () { if (trades.some(function (t) { return t.status === "approved"; })) renderTrades(); }, 5000);
 
     load();
     return load;

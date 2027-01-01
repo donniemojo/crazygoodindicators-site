@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Journal">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="assets/style.css?v=14">
-  <link rel="stylesheet" href="assets/journal.css?v=10">
+  <link rel="stylesheet" href="assets/journal.css?v=11">
   <title>Trade journal · Crazy Good Indicators</title>
 </head>
 <body data-page="journal">
@@ -26,9 +26,9 @@
   <script src="assets/site.js?v=16"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
   <script src="assets/journal-config.js?v=1"></script>
-  <script src="assets/journal.js?v=8"></script>
+  <script src="assets/journal.js?v=9"></script>
   <script src="assets/journal-options.js?v=8"></script>
-  <script src="assets/journal-signals.js?v=4"></script>
+  <script src="assets/journal-signals.js?v=5"></script>
   <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});</script>
   <script>
   (function () {
@@ -145,7 +145,7 @@
       J.live("journal-" + uid, ["positions", "trade_events", "devices"], load);
       J.live("journal-opt-" + uid, ["options_positions"], loadOptions);
       var loadSignals = window.CGS.mount(document.getElementById("signals"), uid);
-      J.live("journal-sig-" + uid, ["signals"], loadSignals);
+      J.live("journal-sig-" + uid, ["signals", "trade_requests"], loadSignals);
       // Coming back to the app (iPhone pauses it in the background): refresh right away.
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "visible") { load(); loadOptions(); loadSignals(); }

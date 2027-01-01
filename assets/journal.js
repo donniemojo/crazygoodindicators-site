@@ -184,6 +184,7 @@
   // Orders the journal placed (NinjaTrader names them CGJournal; older versions CGHedge / CGJournalEntry).
   function orderName(n) {
     if (!n) return "";
+    if (/^CGJournalTrade$/i.test(n)) return "Journal trade";
     return /^(CGJournal|CGJournalEntry|CGHedge)$/i.test(n) || /^CGJournal-/i.test(n) ? "Hedge" : n;
   }
 
