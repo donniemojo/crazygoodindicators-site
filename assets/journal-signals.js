@@ -35,6 +35,14 @@
                GC: "MGC", MGC: "GC", CL: "MCL", MCL: "CL", SI: "SIL", SIL: "SI", "6E": "M6E", M6E: "6E" };
   // Futures -> the ETF whose options hedge them.
   var HEDGE_ETF = { ES: "SPY", MES: "SPY", NQ: "QQQ", MNQ: "QQQ", RTY: "IWM", M2K: "IWM" };
+  // Options alerts on these ETFs can be taken as the matching futures instead (micro first).
+  var FUT_OF = { SPY: ["MES", "ES"], QQQ: ["MNQ", "NQ"], IWM: ["M2K", "RTY"] };
+  function takeSide(s) { // calls = long, puts = short (flipped if the alert sells the option)
+    if (assetOf(s) !== "option") return s.side;
+    var bull = s.option_right === "C"; if (s.side === "short") bull = !bull;
+    return bull ? "long" : "short";
+  }
+  function canTake(s) { return assetOf(s) === "future" || (assetOf(s) === "option" && !!FUT_OF[s.symbol]); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function sideHtml(s) { return s ? J.sideHtml(s) : '<span class="faint">?</span>'; }
   function hex(bytes) { return Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, "0"); }).join(""); }
@@ -271,19 +279,19 @@
         'or in Webull by the journal\'s server once your Webull API keys are set up.</div>';
     }
     function takeForm(s) {
-      var root = s.symbol, alt = PAIR[root];
+      var opt = assetOf(s) === "option", root = opt ? FUT_OF[s.symbol][0] : s.symbol, alt = opt ? FUT_OF[s.symbol][1] : PAIR[root];
       var lastQty = store("cg-take-qty") || "1", lastAcct = store("cg-take-acct") || "";
       var tgt = s.targets && s.targets.length ? s.targets[0] : "";
       return '<tr class="sg-take"><td colspan="6"><div class="sg-fix" data-take="' + s.id + '">' +
-        "<b>Take trade</b> " + sideHtml(s.side) +
+        "<b>Take trade</b> " + sideHtml(takeSide(s)) + (opt ? ' <span class="faint">futures instead of the ' + esc(s.symbol) + " option</span>" : "") +
         '<select data-t="root"><option>' + esc(root) + "</option>" + (alt ? "<option>" + esc(alt) + "</option>" : "") + "</select>" +
         '<label class="faint">contracts <input data-t="qty" type="number" min="1" max="50" step="1" value="' + esc(lastQty) + '" style="width:4em"></label>' +
         '<select data-t="acct"><option value="">chart\'s account</option>' + accounts.map(function (a) {
           return "<option" + (a === lastAcct ? " selected" : "") + ">" + esc(a) + "</option>"; }).join("") + "</select>" +
-        '<select data-t="type"><option value="market">market</option>' + (s.entry != null ? '<option value="limit">limit ' + esc(num(s.entry)) + "</option>" : "") + "</select>" +
-        '<label class="faint">stop <input data-t="stop" type="number" step="any" value="' + esc(s.stop == null ? "" : s.stop) + '"></label>' +
-        '<label class="faint">target <input data-t="target" type="number" step="any" value="' + esc(tgt) + '"></label>' +
-        (HEDGE_ETF[root] || HEDGE_ETF[alt] ?
+        '<select data-t="type"><option value="market">market</option>' + (s.entry != null && !opt ? '<option value="limit">limit ' + esc(num(s.entry)) + "</option>" : "") + "</select>" +
+        '<label class="faint">stop <input data-t="stop" type="number" step="any" value="' + esc(s.stop == null || opt ? "" : s.stop) + '" placeholder="none"></label>' +
+        '<label class="faint">target <input data-t="target" type="number" step="any" value="' + esc(opt ? "" : tgt) + '" placeholder="none"></label>' +
+        (!opt && (HEDGE_ETF[root] || HEDGE_ETF[alt]) ?
           '<label class="faint sg-hedge"><input type="checkbox" data-t="hedge"' + (store("cg-take-hedge") === "1" ? " checked" : "") + '> hedge with ' +
           esc(HEDGE_ETF[root] || HEDGE_ETF[alt]) + " " + (s.side === "long" ? "puts" : "calls") + " in</label>" +
           '<select data-t="hplat"><option value="quantower">Quantower</option><option value="webull"' +
@@ -344,7 +352,7 @@
             '<td class="num">' + num(s.entry) + '</td><td class="num">' + num(s.stop) + '</td><td class="num">' +
               (s.targets && s.targets.length ? s.targets.map(num).join(" / ") : "–") + "</td>" +
             '<td data-cell="' + s.id + '">' +
-              (assetOf(s) === "future" && s.stop != null ? '<button class="btn btn-primary jr-take" data-act="take" data-id="' + s.id + '">Take trade</button>' : "") +
+              (canTake(s) ? '<button class="btn btn-primary jr-take" data-act="take" data-id="' + s.id + '">Take trade</button>' : "") +
               '<button class="jr-mini" data-act="close" data-id="' + s.id + '" title="Stop grading this alert at a price you enter">Mark closed</button>' +
               '<button class="jr-mini" data-act="delete" data-id="' + s.id + '">Delete</button></td></tr>';
         }).join("") + "</tbody></table>";
@@ -427,18 +435,17 @@
         var type = g("type").value, acctName = g("acct").value;
         var fail = function (m) { err.textContent = m; err.hidden = false; };
         if (!(qty >= 1 && qty <= 50)) return fail("Contracts: 1 to 50");
-        if (!isFinite(stop)) return fail("A stop is required");
-        var ref = s.entry != null ? +s.entry : null;
-        if (ref != null && (s.side === "long" ? stop >= ref : stop <= ref)) return fail("Stop is on the wrong side of the entry");
-        if (ref != null && isFinite(tgt) && (s.side === "long" ? tgt <= ref : tgt >= ref)) return fail("Target is on the wrong side of the entry");
+        var side = takeSide(s), ref = s.entry != null && assetOf(s) === "future" ? +s.entry : null; // an option's price isn't a futures price
+        if (ref != null && isFinite(stop) && (side === "long" ? stop >= ref : stop <= ref)) return fail("Stop is on the wrong side of the entry");
+        if (ref != null && isFinite(tgt) && (side === "long" ? tgt <= ref : tgt >= ref)) return fail("Target is on the wrong side of the entry");
         var rootSel = g("root").value, hedgeBox = g("hedge"), hedge = !!(hedgeBox && hedgeBox.checked);
         if (hedge && ref == null) return fail("The options hedge needs the alert's entry price");
         b.disabled = true; b.textContent = "Sending…";
         store("cg-take-qty", String(qty)); store("cg-take-acct", acctName); if (hedgeBox) store("cg-take-hedge", hedge ? "1" : "0");
         var hplat = g("hplat") ? g("hplat").value : "quantower"; if (g("hplat")) store("cg-take-hplat", hplat);
         sb.from("trade_requests").insert({ user_id: uid, signal_id: s.id, action: "enter", instrument_root: rootSel,
-          account: acctName || null, side: s.side, qty: qty, entry_type: type, limit_price: type === "limit" ? ref : null,
-          ref_price: ref, stop: stop, target: isFinite(tgt) ? tgt : null }).select().then(function (r) {
+          account: acctName || null, side: side, qty: qty, entry_type: type, limit_price: type === "limit" ? ref : null,
+          ref_price: ref, stop: isFinite(stop) ? stop : null, target: isFinite(tgt) ? tgt : null }).select().then(function (r) {
           if (r.error) { b.disabled = false; b.textContent = "Send to NinjaTrader"; return fail(r.error.message); }
           var parent = r.data && r.data[0];
           var done = function () { var fr2 = b.closest("tr.sg-take"); if (fr2) fr2.remove(); load(); };
