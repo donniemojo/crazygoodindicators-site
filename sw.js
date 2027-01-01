@@ -1,6 +1,6 @@
 // Crazy Good Journal service worker: keeps the app shell available, always prefers the network.
 // Journal data (Supabase) and CDN scripts are never cached here.
-const CACHE = "cg-journal-v3";
+const CACHE = "cg-journal-v4";
 const SHELL = ["/journal.html", "/assets/style.css", "/assets/journal.css", "/assets/journal.js",
                "/assets/journal-options.js", "/assets/journal-config.js", "/assets/img/app-192.png"];
 
