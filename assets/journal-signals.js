@@ -219,7 +219,7 @@
                done: "done", rejected: "not placed", expired: "expired", cancelled: "cancelled" };
     function childOf(t, pred) { return trades.filter(function (c) { return c.parent_id === t.id && pred(c); }); }
     function statusTxt(t) {
-      var st = t.status, txt = ST[st] || st, app = t.platform === "quantower" ? "Quantower" : "NinjaTrader";
+      var st = t.status, txt = ST[st] || st, app = t.platform === "quantower" ? "Quantower" : t.platform === "webull" ? "Webull" : "NinjaTrader";
       txt = txt.replace("NinjaTrader", app);
       if (st === "approved" && Date.now() - new Date(t.approved_at) > 65000) txt = "expired: no " + app + " chart picked it up";
       if ((st === "filled" || st === "done") && t.fill_price != null) txt += " " + (t.filled_qty || "") + " @ " + num(t.fill_price);
@@ -241,7 +241,7 @@
           var sig = t.signal_id ? byId[t.signal_id] : null;
           var closing = childOf(t, function (c) { return c.action === "close" && /^(approved|sent|done|filled)$/.test(c.status); }).length > 0;
           var kids = childOf(t, function () { return true; }).map(function (c) {
-            var what = c.action === "option_buy" ? "Option hedge: buy " + optLabel(c)
+            var what = c.action === "option_buy" ? "Option hedge (" + (c.platform === "webull" ? "Webull" : "Quantower") + "): buy " + optLabel(c)
               : c.action === "option_sell" ? (c.trim_fraction ? "Option: trim ½" : "Option: sell") + (c.broker_symbol ? " " + c.broker_symbol : "")
               : c.action === "trim" ? "Trim " + Math.round((c.trim_fraction || 0.5) * 100) + "%" : "Close";
             var kidsOf = childOf(c, function () { return true; }).map(function (k) {
@@ -266,8 +266,9 @@
             '<td data-tcell="' + t.id + '">' + btns + "</td></tr>";
         }).join("") + "</tbody></table>" +
         '<div class="faint jr-note">Each trade is placed by the Drag Bracket on a NinjaTrader chart of that instrument with ' +
-        '<b>Accept trades from the journal</b> switched on, as a manual order you approved. Trim and Close act on that chart\'s whole position, and also trim / sell its option hedge in Quantower. ' +
-        'Option hedges are bought by a Quantower chart with <b>Buy option hedges from the journal</b> on, 9:30 AM to 4 PM ET.</div>';
+        '<b>Accept trades from the journal</b> switched on, as a manual order you approved. Trim and Close act on that chart\'s whole position, and also trim / sell its option hedge. ' +
+        'Option hedges are bought 9:30 AM to 4 PM ET: in Quantower by a chart with <b>Buy option hedges from the journal</b> on, ' +
+        'or in Webull by the journal\'s server once your Webull API keys are set up.</div>';
     }
     function takeForm(s) {
       var root = s.symbol, alt = PAIR[root];
@@ -284,7 +285,9 @@
         '<label class="faint">target <input data-t="target" type="number" step="any" value="' + esc(tgt) + '"></label>' +
         (HEDGE_ETF[root] || HEDGE_ETF[alt] ?
           '<label class="faint sg-hedge"><input type="checkbox" data-t="hedge"' + (store("cg-take-hedge") === "1" ? " checked" : "") + '> hedge with ' +
-          esc(HEDGE_ETF[root] || HEDGE_ETF[alt]) + " " + (s.side === "long" ? "puts" : "calls") + " in Quantower</label>" +
+          esc(HEDGE_ETF[root] || HEDGE_ETF[alt]) + " " + (s.side === "long" ? "puts" : "calls") + " in</label>" +
+          '<select data-t="hplat"><option value="quantower">Quantower</option><option value="webull"' +
+            (store("cg-take-hplat") === "webull" ? " selected" : "") + ">Webull</option></select>" +
           '<select data-t="exp"><option value="0dte">0DTE</option><option value="next">next expiry</option><option value="friday">Friday</option></select>' : "") +
         '<button class="btn btn-primary" data-act="send-take" data-id="' + s.id + '">Send to NinjaTrader</button>' +
         '<button class="jr-mini" data-act="cancel-take" data-id="' + s.id + '">Cancel</button>' +
@@ -432,6 +435,7 @@
         if (hedge && ref == null) return fail("The options hedge needs the alert's entry price");
         b.disabled = true; b.textContent = "Sending…";
         store("cg-take-qty", String(qty)); store("cg-take-acct", acctName); if (hedgeBox) store("cg-take-hedge", hedge ? "1" : "0");
+        var hplat = g("hplat") ? g("hplat").value : "quantower"; if (g("hplat")) store("cg-take-hplat", hplat);
         sb.from("trade_requests").insert({ user_id: uid, signal_id: s.id, action: "enter", instrument_root: rootSel,
           account: acctName || null, side: s.side, qty: qty, entry_type: type, limit_price: type === "limit" ? ref : null,
           ref_price: ref, stop: stop, target: isFinite(tgt) ? tgt : null }).select().then(function (r) {
@@ -440,7 +444,7 @@
           var done = function () { var fr2 = b.closest("tr.sg-take"); if (fr2) fr2.remove(); load(); };
           if (!hedge || !parent) return done();
           // Delta-neutral: the option's delta x 100 x shares should match the futures' dollar exposure.
-          sb.from("trade_requests").insert({ user_id: uid, signal_id: s.id, parent_id: parent.id, action: "option_buy", platform: "quantower",
+          sb.from("trade_requests").insert({ user_id: uid, signal_id: s.id, parent_id: parent.id, action: "option_buy", platform: hplat,
             instrument_root: HEDGE_ETF[rootSel], option_right: s.side === "long" ? "P" : "C", expiry_mode: g("exp").value,
             hedge_dollars: Math.round(qty * POINT_VALUE[rootSel] * ref) }).then(function (r2) {
               if (r2.error) { b.textContent = "Futures sent · option hedge failed"; return fail(r2.error.message); }
@@ -473,7 +477,7 @@
       // A filled option hedge on this trade is trimmed / sold with it (in Quantower).
       childOf(t, function (c) { return c.action === "option_buy" && c.status === "filled" && c.broker_symbol; }).forEach(function (o) {
         var sold = childOf(o, function (k) { return !k.trim_fraction && /^(approved|sent|done)$/.test(k.status); }).length > 0;
-        if (!sold) rowsToAdd.push({ user_id: uid, signal_id: t.signal_id, parent_id: o.id, action: "option_sell", platform: "quantower",
+        if (!sold) rowsToAdd.push({ user_id: uid, signal_id: t.signal_id, parent_id: o.id, action: "option_sell", platform: o.platform,
           instrument_root: o.instrument_root, account: o.account, broker_symbol: o.broker_symbol, trim_fraction: act === "trim" ? 0.5 : null });
       });
       sb.from("trade_requests").insert(rowsToAdd).then(function (r) {
