@@ -149,7 +149,12 @@
           if (!(row.delta_lo > 0 && row.delta_hi < 1 && row.delta_lo <= row.delta_hi)) { msg.textContent = "Delta range: low first, both between 0.05 and 0.95"; return; }
           if (!(row.strength_pct > 0 && row.strength_pct <= 200)) { msg.textContent = "Strength: 5 to 200%"; return; }
           if (!(row.eval_cost > 0 && row.max_loss > 0)) { msg.textContent = "Eval cost and max loss must be above $0"; return; }
-          sb.from("insurance_settings").upsert(row).then(function (r2) { msg.textContent = r2.error ? r2.error.message : "Saved"; });
+          msg.textContent = "Saving…";
+          sb.from("insurance_settings").upsert(row).then(function (r2) {
+            msg.textContent = r2.error ? r2.error.message : "✓ Saved";
+            // Clears after a few seconds, so the next Save shows its own confirmation.
+            clearTimeout(ins._t); if (!r2.error) ins._t = setTimeout(function () { msg.textContent = ""; }, 3000);
+          });
         });
       });
     }
