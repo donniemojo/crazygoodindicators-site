@@ -342,7 +342,7 @@
        ["MS1", lv.ms1, C.sup], ["MS2", lv.ms2, C.sup], ["MS3", lv.ms3, C.sup]].forEach(function (l) {
         var y = s.y(l[1]); seg(ctx, x0, y, x1, y, l[2], 1.4);
         g.font = '600 12px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = l[2]; g.textAlign = "right"; g.textBaseline = "bottom";
-        g.strokeStyle = C.bg; g.lineWidth = 4; g.strokeText(l[0], ctx.w - 8, y - 3); g.fillText(l[0], ctx.w - 8, y - 3);
+        g.strokeStyle = C.bg; g.lineWidth = 4; g.lineJoin = "round"; g.strokeText(l[0], ctx.w - 8, y - 3); g.fillText(l[0], ctx.w - 8, y - 3);
       });
       var ys = s.y(mid); seg(ctx, x0, ys, x1, ys, C.sand, 2.6);
       g.font = '700 12px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = C.lime; g.textAlign = "right"; g.textBaseline = "bottom";
