@@ -19,7 +19,8 @@
     };
     return '<header class="site-header"><div class="wrap">' +
       '<a class="logo" href="index.html">' + LOGO + "</a>" +
-      '<nav class="nav">' + a("index.html#indicators", "indicators", "Indicators") + a("free-guide.html", "guide", "Free guide", "nav-guide") +
+      '<nav class="nav">' + a("index.html#indicators", "indicators", "Indicators") + a("index.html#free", "free", "Free tools", "hide-sm") +
+      a("free-guide.html", "guide", "Free guide") + a("index.html#bundle-section", "bundle", "Bundle", "hide-sm") +
       a("install.html", "install", "Install guide", "hide-sm") +
       a("index.html#faq", "faq", "FAQ", "hide-sm") + "</nav></div></header>";
   }
@@ -28,7 +29,7 @@
     var year = new Date().getFullYear();
     return '<footer class="site-footer"><div class="wrap">' +
       '<div class="top"><a class="logo" href="index.html">' + LOGO + "</a>" +
-      '<div class="links"><a href="index.html#indicators">Indicators</a><a href="free-guide.html">Free guide</a><a href="install.html">Install guide</a><a href="index.html#faq">FAQ</a>' +
+      '<div class="links"><a href="index.html#indicators">Indicators</a><a href="index.html#free">Free tools</a><a href="index.html#bundle-section">Bundle</a><a href="free-guide.html">Free guide</a><a href="install.html">Install guide</a><a href="index.html#faq">FAQ</a>' +
       (SITE.supportEmail ? '<a href="mailto:' + esc(SITE.supportEmail) + '">Support</a>' : "") + "</div></div>" +
       '<p class="disclaimer"><strong>Risk disclaimer.</strong> Trading futures, forex, stocks and options involves substantial risk of loss and is not suitable for every investor. ' +
       "Indicators are analysis tools only; they do not give financial advice, and past performance is not indicative of future results. " +
@@ -51,10 +52,11 @@
       : '<canvas data-art="' + esc(p.art) + '" aria-label="' + esc(p.name) + ' illustration"></canvas>';
   }
 
-  function buyButton(code, label) {
-    if (!code) return '<span class="btn btn-disabled">Coming soon</span>';
+  function buyButton(code, label, cls) {
+    cls = cls || "btn btn-primary";
+    if (!code) return '<span class="' + (cls === "link-buy" ? "faint" : "btn btn-disabled") + '">Coming soon</span>';
     // a $0 Payhip product asks for an email address instead of payment
-    return '<a href="https://payhip.com/b/' + esc(code) + '" class="btn btn-primary payhip-buy-button" data-theme="none" data-product="' +
+    return '<a href="https://payhip.com/b/' + esc(code) + '" class="' + cls + ' payhip-buy-button" data-theme="none" data-product="' +
       esc(code) + '">' + esc(label || "Buy now") + "</a>";
   }
 
@@ -72,12 +74,40 @@
       "</div></div></article>";
   }
 
-  // fills the last row of the grid
-  function extraCard() {
-    return '<article class="card card-cta"><div class="body"><div class="eyebrow">Every platform</div>' +
-      "<h3>One purchase, every version</h3><p>Every indicator comes with all the platform versions listed on its page, plus free updates. " +
-      "Chart on TradingView or Webull and trade from NinjaTrader or Quantower with the same tools.</p>" +
-      '<div class="meta"><a class="btn btn-ghost" href="install.html">See the install guide</a></div></div></article>';
+  function pageUrl(p) { return "indicator.html?id=" + encodeURIComponent(p.id); }
+  function shortName(p) { return p.name.replace(/^Crazy ?Good\s+/, ""); }
+  function platformNames(p) { return p.platforms.map(function (k) { return PLATFORMS[k].name.replace(/ (8|Desktop)$/, ""); }).join(", "); }
+
+  // Home page board: pick an indicator in the list, see its chart and buy button.
+  // All panels are in the page from the start, so Payhip can attach to every buy button.
+  function renderBoard(root) {
+    var list = PRODUCTS.filter(function (p) { return !p.free; }), b = SITE.bundle;
+    root.innerHTML = '<div class="board-list" role="group" aria-label="Choose an indicator">' + list.map(function (p, i) {
+      return '<button type="button" class="board-row" aria-pressed="' + (i === 0) + '" aria-controls="panel-' + esc(p.id) + '"><span>' +
+        esc(shortName(p)) + "</span><span>" + esc(p.price) + "</span></button>";
+    }).join("") + (b && b.price ? '<a class="board-row is-bundle" href="#bundle-section"><span>' + esc(b.short || b.name) + "</span><span>" + esc(b.price) + "</span></a>" : "") +
+      '</div><div class="board-view">' + list.map(function (p, i) {
+      return '<div class="board-panel" id="panel-' + esc(p.id) + '"' + (i ? " hidden" : "") + '><canvas data-art="' + esc(p.art) + '" role="img" aria-label="' +
+        esc(p.name) + ' drawn on a sample chart"></canvas><div class="board-info"><div><h2><a href="' + pageUrl(p) + '">' + esc(p.name) + "</a></h2><p>" +
+        esc(p.short || p.summary) + '</p><p class="on">' + esc(platformNames(p)) + '. <a href="' + pageUrl(p) + '">All features</a></p></div>' +
+        buyButton(p.payhip, p.price ? "Buy for " + p.price : "Buy now") + "</div></div>";
+    }).join("") + "</div>";
+
+    var rows = root.querySelectorAll("button.board-row"), panels = root.querySelectorAll(".board-panel"), strip = root.querySelector(".board-list");
+    Array.prototype.forEach.call(rows, function (row, n) {
+      row.addEventListener("click", function () {
+        Array.prototype.forEach.call(rows, function (r, k) { r.setAttribute("aria-pressed", String(k === n)); panels[k].hidden = k !== n; });
+        if (window.CGArt) window.CGArt.draw(panels[n].querySelector("canvas"));
+        if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft = row.offsetLeft - strip.offsetLeft - 20;   // phones: keep the choice in view
+      });
+    });
+  }
+
+  function renderFree(root) {
+    root.innerHTML = PRODUCTS.filter(function (p) { return p.free; }).map(function (p) {
+      return '<tr><th scope="row"><a href="' + pageUrl(p) + '">' + esc(shortName(p)) + "</a></th><td>" + esc(p.short || p.summary) + '</td><td class="on">' +
+        esc(platformNames(p)) + "</td><td>" + buyButton(p.payhip, "Get it free", "link-buy") + "</td></tr>";
+    }).join("");
   }
 
   function loadPayhip() {
@@ -111,7 +141,8 @@
     root.innerHTML =
       '<section class="product-hero"><div class="wrap">' +
       '<div class="crumbs"><a href="index.html#indicators">Indicators</a> / ' + esc(p.name) + "</div>" +
-      '<div class="product-layout"><div class="product-art">' + art(p, true) + "</div>" +
+      '<div class="product-layout"><div class="product-art">' + art(p, true) +
+      (!p.image && !p.free && SITE.artColors === "lime" ? '<p class="art-note">Illustration in our site colors. The default colors on your chart are different.</p>' : "") + "</div>" +
       '<div class="product-info"><h1>' + esc(p.name) + '</h1><p class="summary">' + esc(p.summary) + "</p>" +
       badges(p) +
       '<div class="buybox" style="margin-top:22px">' + (p.price ? '<span class="price">' + esc(p.price) + "</span>" : "") +
@@ -121,17 +152,17 @@
        : p.free ? "<small>Free · enter your email and Payhip sends the download</small></div>"
               : "<small>All " + p.platforms.length + " platform versions included · instant download · secure payment by Payhip</small></div>") +
       "</div></div></div></section>" +
-      '<section><div class="wrap two-col"><div><div class="eyebrow">What it does</div><h2 style="font-size:28px;margin:10px 0 20px">Features</h2>' +
+      '<section><div class="wrap two-col"><div><h2 style="font-size:32px;line-height:1.1;margin:0 0 20px">Features</h2>' +
       '<ul class="features">' + p.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" +
       (p.note ? '<div class="note">' + esc(p.note) + "</div>" : "") +
       (p.credit ? '<p class="credit">' + esc(p.credit.text) + ' <a href="' + esc(p.credit.url) + '" target="_blank" rel="noopener">See the original</a>. Shared for non-commercial use under <a href="' + esc(p.credit.licenseUrl) + '" target="_blank" rel="noopener">' + esc(p.credit.license) + "</a>.</p>" : "") +
       (p.webull ? '<div class="note note-webull"><strong>New: on Webull Desktop.</strong> ' + esc(p.webull) + "</div>" : "") + "</div>" +
-      '<div><div class="eyebrow">Platforms</div><h2 style="font-size:28px;margin:10px 0 20px">What you get</h2>' +
+      '<div><h2 style="font-size:32px;line-height:1.1;margin:0 0 20px">What you get</h2>' +
       '<div class="platform-list">' + rows + "</div>" +
       '<p style="color:var(--muted);margin-top:18px">' + (p.free ? "Free for every platform listed." : onePlatform ? "Each purchase is for the one platform you choose." : "One purchase includes every platform version listed, plus free updates.") +
       ' See the <a href="install.html">install guide</a>.</p>' +
       "</div></div></section>" +
-      '<section class="alt"><div class="wrap"><div class="section-head"><div class="eyebrow">More tools</div><h2>You might also like</h2></div>' +
+      '<section class="alt"><div class="wrap"><div class="section-head"><h2>You might also like</h2></div>' +
       '<div class="grid">' + others + "</div></div></section>";
   }
 
@@ -146,10 +177,12 @@
 
   function renderBundle(root) {
     var b = SITE.bundle;
-    if (!b || (!b.payhip && !b.price)) { var sec = document.getElementById("bundle-section"); (sec || root).parentNode.removeChild(sec || root); return; }
-    root.innerHTML = '<div class="bundle"><div><div class="eyebrow">Best value</div><h2>' + esc(b.name) + "</h2><p>" + esc(b.blurb) + "</p>" +
-      (b.bonus && b.bonus.length ? '<p class="bonus"><strong>' + b.bonus.length + " bonus indicators, only in this collection:</strong> " + esc(b.bonus.join(", ")) + "</p>" : "") + "</div>" +
-      '<div class="buy">' + (b.price ? '<span class="price">' + esc(b.price) + "</span>" : "") + buyButton(b.payhip, "Get the bundle") + "</div></div>";
+    if (!b || (!b.payhip && !b.price)) { root.parentNode.removeChild(root); return; }
+    var dollars = function (s) { return parseFloat(String(s).replace(/[^0-9.]/g, "")) || 0; };
+    var apart = PRODUCTS.filter(function (p) { return (b.includes || []).indexOf(p.id) >= 0; }).reduce(function (sum, p) { return sum + dollars(p.price); }, 0);
+    root.innerHTML = "<h2>" + esc(b.name) + (b.price ? ", " + esc(b.price) : "") + "</h2><p>" + esc(b.blurb) +
+      (apart > dollars(b.price) ? " $" + apart + " if you buy them one by one." : "") + "</p>" +
+      (b.bonus && b.bonus.length ? "<p><strong>Only in the bundle: " + esc(b.bonus.join(", ")) + ".</strong></p>" : "") + buyButton(b.payhip, "Get the bundle");
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -157,16 +190,15 @@
     body.insertAdjacentHTML("afterbegin", header(page));
     body.insertAdjacentHTML("beforeend", footer());
 
-    // products with free: true go in the free grid, the rest in the premium grid
-    var premium = PRODUCTS.filter(function (p) { return !p.free; }), free = PRODUCTS.filter(function (p) { return p.free; });
-    var premiumGrid = document.getElementById("premium-grid"), freeGrid = document.getElementById("free-grid");
-    if (premiumGrid) premiumGrid.innerHTML = premium.map(card).join("") + (premium.length % 3 ? extraCard() : "");
-    if (freeGrid) freeGrid.innerHTML = free.map(card).join("");
+    // products with free: true go in the free table, the rest on the board
+    var board = document.getElementById("board"), free = document.getElementById("free-list");
+    if (board) renderBoard(board);
+    if (free) renderFree(free);
 
     var webull = document.getElementById("webull-list");
     if (webull) renderWebull(webull);
 
-    var bundle = document.getElementById("bundle");
+    var bundle = document.getElementById("bundle-section");
     if (bundle) renderBundle(bundle);
 
     var prod = document.getElementById("product");
@@ -177,10 +209,10 @@
       el.innerHTML = buyButton(guideCode, el.getAttribute("data-guide-cta"));
     });
 
-    var tag = document.getElementById("tagline");
-    if (tag) tag.textContent = SITE.tagline;
-
     if (window.CGArt) window.CGArt.drawAll();
     loadPayhip();
+    // the sections above are built after the page loads, so jump to #free, #bundle-section etc. again
+    var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView();
   });
 })();

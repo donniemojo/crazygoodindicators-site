@@ -18,7 +18,7 @@
 
 window.CG_SITE = {
   brand: "Crazy Good Indicators",
-  tagline: "Professional trading indicators for TradingView, NinjaTrader, thinkorswim, Quantower and now Webull. One purchase includes every version.",
+  artColors: "royal",        // chart pictures: "royal" (dark, royal blue and lime, matches the site), "lime" (dark, no blue), "blue" (dark, the indicators' default colors) or "zones" (light, Quantum Pivots blue / gray)
   supportEmail: "",          // e.g. "support@yourdomain.com" — shown in the footer when set
   freeGuide: {               // free PDF lead magnet (free-guide.html); a $0 Payhip product collects the email
     payhip: "7WsnK"          // from https://payhip.com/b/7WsnK — set to "" to show "Coming soon" instead
@@ -27,6 +27,8 @@ window.CG_SITE = {
     name: "The Complete Collection",
     blurb: "Bands, Ergodic Bands, Pesavento Patterns, RSI Levels, Delta Bubbles, ZigZag Swing Delta and Adaptive Candles: every platform version of all seven, plus every future update.",
     bonus: ["VWAP", "RSI", "TRAMA", "RSI Zones"],   // extra indicators that only come with the bundle
+    short: "Bundle, 7 + 4 bonus",                    // label in the home page list
+    includes: ["bands", "ergodic-bands", "pesavento-patterns", "rsi-levels", "delta-bubbles", "zigzag-swing-delta", "adaptive-candles"],  // used to add up the separate prices
     price: "$299",
     payhip: "tJ03z"               // leave "" to show the bundle with a "Coming soon" button
   }
@@ -50,6 +52,7 @@ window.CG_PRODUCTS = [
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower", "webull"],
     webull: "Webull can't shade between bands on past bars, so the bands are drawn as colored lines instead of filled ribbons. The bands are centred and the newest bars keep adjusting; there is no non-repainting mode on Webull.",
+    short: "Three layers of centred bands drawn as ribbons, so stretched price is obvious at a glance.",
     summary: "Three layers of centred TMA bands drawn as blue and gray ribbons, so stretched price is obvious at a glance.",
     features: [
       "Centred triangular moving average with three ATR band layers",
@@ -69,6 +72,7 @@ window.CG_PRODUCTS = [
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower", "webull"],
     webull: "The bands are drawn as colored lines instead of filled ribbons, there is no non-repainting mode, and there are no alerts. Divergences, ratio lines, EXH and P+M tags are included.",
+    short: "Blau's Ergodic oscillator wrapped in the band ribbons, with divergences and ratio patterns on the oscillator itself.",
     summary: "Blau's Ergodic oscillator wrapped in the Crazy Good band ribbons, with divergences and Pesavento ratio patterns on the oscillator itself.",
     features: [
       "Ergodic (double-smoothed TSI) with signal line in a lower panel",
@@ -88,6 +92,7 @@ window.CG_PRODUCTS = [
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower", "webull"],
     webull: "Swings, ratio lines, confluence counts, swing labels and the Fibonacci forecast are included. The permission layer is not available on Webull.",
+    short: "Swings, dotted Fibonacci ratio lines between peaks, and confluence where ratios stack up.",
     summary: "Modelled on Larry Pesavento's classic study: swings, dotted Fibonacci ratio lines between peaks, and confluence where ratios stack up.",
     features: [
       "Swing engine by size (points, ticks, percent or auto ATR) or Gann 1–5 bar",
@@ -125,6 +130,7 @@ window.CG_PRODUCTS = [
     payhip: "pZXkY",
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    short: "Bubbles wherever large volume delta hits, so you see where aggressive buyers and sellers stepped in.",
     summary: "Bubbles on the chart wherever large volume delta hits — see exactly where aggressive buyers and sellers stepped in.",
     features: [
       "Delta per price level or per bar",
@@ -143,6 +149,7 @@ window.CG_PRODUCTS = [
     payhip: "3gI82",
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    short: "Market swings with the volume delta of each one labelled, so you see which moves had real participation.",
     summary: "A clean zigzag of market swings with the volume delta of every swing labelled, so you can see which moves had real participation.",
     features: [
       "Zigzag swings with a configurable reversal size",
@@ -161,6 +168,7 @@ window.CG_PRODUCTS = [
     payhip: "l6hoK",
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    short: "Smoothed, trend-adaptive candles that make the trend state unmistakable, with the real close still marked.",
     summary: "Smoothed, trend-adaptive candles that make the current trend state unmistakable, with the real close still marked.",
     features: [
       "Adaptive fast / slow trend engine drives the candle colours",
@@ -180,6 +188,7 @@ window.CG_PRODUCTS = [
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower", "webull"],
     webull: "On Webull it is an indicator: it draws the signals, stop, take profits, position size and backtest results, but doesn't place orders or send alerts. Automatic mode searches again when the chart reloads, so past trades can change.",
+    short: "Buy and sell signals with the stop, take profits and position size worked out, tuned to your chart.",
     summary: "Buy and sell signals with the stop, up to four take profits and the position size already worked out, plus an automatic search that tunes the settings to your chart.",
     features: [
       "Five signal engines: EMA Cross, SuperTrend, UT Bot, Breakout and RSI Reversal",
@@ -202,6 +211,7 @@ window.CG_PRODUCTS = [
     credit: { text: "Based on “High Volume Pivot Support & Resistance Zones” by BigBeluga, adapted with an RSI read, a volume profile and versions for other platforms.", url: "https://www.tradingview.com/script/AFbHxgBM/", license: "CC BY-NC-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-nc-sa/4.0/" },
     image: "assets/img/volume-zones.jpg",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower"],
+    short: "Support and resistance from high-volume pivots, with an RSI read inside each zone.",
     summary: "Support and resistance zones from high-volume pivots, with an RSI read inside each zone and the session volume profile's high- and low-volume nodes behind them.",
     features: [
       "Zones drawn at pivot highs and lows that printed above-average volume",
@@ -223,6 +233,7 @@ window.CG_PRODUCTS = [
     image: "",
     platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower", "webull"],
     webull: "The statistics panel is a second indicator that opens in its own pane, and there are no alerts. Analysis periods run from 15 minutes to 1 week.",
+    short: "Statistical pivot zones showing how far price usually travels each period.",
     summary: "Statistical pivot zones around the SAND line, the previous period's volume point of control, showing how far price usually travels each period.",
     features: [
       "SAND line from the previous analysis period's volume point of control",
@@ -243,6 +254,7 @@ window.CG_PRODUCTS = [
     payhip: "nqlJQ",         // https://payhip.com/b/nqlJQ ($0 product)
     image: "assets/img/drag-bracket.jpg",
     platforms: ["ninjatrader", "quantower"],
+    short: "Drag your stop and targets straight out of the position line.",
     summary: "Click and drag your stop loss and take profits straight out of the position line, TradingView-style, with multiple ATM-style targets and live risk and reward on every line.",
     features: [
       "Drag a stop or target out of your position line, or out of a pending limit or stop entry",
@@ -265,6 +277,7 @@ window.CG_PRODUCTS = [
     payhip: "UC1L9",         // https://payhip.com/b/UC1L9 ($0 product)
     image: "",
     platforms: ["ninjatrader"],
+    short: "Copy every trade from one master account to as many followers as you like.",
     summary: "Copy every trade from one master account to as many follower accounts as you like, with ratios, reverse copying and instrument mapping.",
     features: [
       "One master account, any number of follower accounts",

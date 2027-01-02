@@ -11,8 +11,10 @@ Everything product-related is in **`assets/products.js`**:
   While it's empty the page shows "Coming soon" instead of a buy button.
 - `price` — e.g. `"$49"`; empty hides it.
 - `image` — path to a real screenshot, e.g. `"assets/img/bands.png"` (put the file in `assets/img/`).
-  While it's empty the site shows a built-in illustration.
-- `CG_SITE.bundle` — set `price` or `payhip` to show the "Complete Collection" box on the home page (no `payhip` → "Coming soon" button).
+  While it's empty the site shows a built-in illustration. (The home page board always uses the illustrations.)
+- `short` — the one-line description on the home page; without it the page uses `summary`.
+- `CG_SITE.artColors` — `"royal"` draws the illustrations on a dark chart in royal blue, gray and lime to match the site, `"zones"` the illustrations on a light chart in the Quantum Pivots blue and gray zone colors, `"lime"` on a dark chart in lime, `"blue"` on a dark chart in the indicators' default colors.
+- `CG_SITE.bundle` — set `price` or `payhip` to show the "Complete Collection" offer on the home page; `includes` lists the products whose prices are added up for the "one by one" figure (no `payhip` → "Coming soon" button).
 - `CG_SITE.supportEmail` — shows a Support link in the footer.
 
 You can edit the file directly on github.com (pencil icon) and the site updates within a minute.
@@ -33,8 +35,8 @@ The home page banner and the "Free guide" menu link point to `free-guide.html`.
 
 ## Free products (Trade Copier)
 
-A product with `free: true` in `assets/products.js` goes in the **Free indicators and tools** section of
-the home page (all others go under **Premium indicators**), and shows **Free** and a **Download free** button.
+A product with `free: true` in `assets/products.js` goes in the **Free tools** table of
+the home page (all others go on the indicator board at the top), and shows **Free** and a **Download free** button.
 Create it in Payhip as a digital product with the price set to **$0** (Payhip then asks for an
 email address instead of payment), and put its product code in that product's `payhip` field.
 
@@ -54,7 +56,7 @@ instructions, then tick **Enforce HTTPS**.
 
 ## Pages
 
-- `index.html` — home page and product grid
+- `index.html` — home page: indicator board, free tools, bundle and FAQ
 - `indicator.html?id=<id>` — one page per indicator, built from `products.js`
 - `install.html` — install guide for each platform
 - `free-guide.html` — free trading guide download page (lead capture via Payhip)

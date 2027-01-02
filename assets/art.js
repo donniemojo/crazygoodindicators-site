@@ -3,13 +3,53 @@
 (function () {
   "use strict";
 
-  var C = {
-    bg: "#0d1320", grid: "rgba(255,255,255,0.04)",
-    up: "#6e96ff", down: "#a0a0a0", upBody: "#4169eb", downBody: "#5f5f5f",
-    blue1: "rgba(110,150,255,0.55)", blue2: "rgba(65,105,235,0.6)", blue3: "rgba(35,70,205,0.65)",
-    gray3: "rgba(95,95,95,0.6)", gray2: "rgba(160,160,160,0.5)", gray1: "rgba(225,225,225,0.4)",
-    white: "#ffffff", gold: "#f5c542", red: "#ff5050", lime: "#3ee07a", magenta: "#ff4fd8", sky: "#3cc8ff", orange: "#ff9c3c"
+  // Four color sets: "royal" matches the site (royal blue and gray with lime highlights), "lime" has no blue, "zones" is the Quantum Pivots blue / gray on a light chart,
+  // "blue" is the indicators' own default blue / gray on a dark chart.
+  // Pick one with artColors in products.js.
+  var SETS = {
+    zones: {
+      bg: "#ffffff", grid: "#e9edf8", up: "#2a3350", down: "#a3a9b8", upBody: "#2a3350", downBody: "#a3a9b8",
+      blue1: "#b9cbff", blue2: "#8ba7f7", blue3: "#6585ee", gray3: "#a0a0a0", gray2: "#bdbdbd", gray1: "#d9d9d9",
+      white: "#0d1320", gold: "#a86a00", red: "#d33a2c", lime: "#4f8500", magenta: "#b3267f", sky: "#55607d", orange: "#2346cd",
+      fill: "#4169eb", fillLine: "#2346cd", onFill: "#ffffff", soft: "#8f8f8f", softLine: "#6f6f6f", onSoft: "#0d1320",
+      line: "#2346cd", box: "rgba(65,105,235,0.18)", boxSoft: "rgba(160,160,160,0.25)", zone1: "#dbe5ff", zone2: "#e3e9fc",
+      level: "#4169eb", trend: ["#2346cd", "#8ba7f7", "#a0a0a0", "#5f5f5f"], dot: "#0d1320", label: "rgba(255,255,255,0.92)", high: "#d33a2c",
+      sand: "#9be22d", sup: "#8a8a8a", sup1: "#f1f1f1", sup2: "#e4e4e4", stop: "#8a8a8a", rule: "rgba(13,19,32,0.25)", pane: "rgba(65,105,235,0.06)",
+      path: "rgba(13,19,32,0.55)", num: "#ffffff", onTag: "#ffffff", bubAlpha: 0.88, bubSoft: "#6f6f6f"
+    },
+    royal: {
+      bg: "#0e130c", grid: "#1c2418", up: "#dfe5da", down: "#6d7768", upBody: "#dfe5da", downBody: "#6d7768",
+      blue1: "#4169eb", blue2: "#3050b8", blue3: "#203780", gray3: "#2f352f", gray2: "#424a42", gray1: "#59645a",
+      white: "#eef2ea", gold: "#ffcb05", red: "#ff7d6e", lime: "#a8f000", magenta: "#ffcb05", sky: "#dfe5da", orange: "#6e96ff",
+      fill: "#4169eb", fillLine: "#8fadff", onFill: "#ffffff", soft: "#8c978a", softLine: "#c9d1c4", onSoft: "#0b1000",
+      line: "#eef2ea", box: "rgba(65,105,235,0.42)", boxSoft: "rgba(160,170,155,0.24)", zone1: "#2c489f", zone2: "#1e3273",
+      level: "#6e96ff", trend: ["#4169eb", "#8fadff", "#6d7768", "#c9d1c4"], dot: "#ffffff", label: "rgba(14,19,12,0.9)", high: "#ff7d6e",
+      sand: "#a8f000", sup: "#a0a0a0", sup1: "rgba(160,160,160,0.14)", sup2: "rgba(225,225,225,0.18)", stop: "#c4c4c4", rule: "rgba(255,255,255,0.25)", pane: "rgba(255,255,255,0.04)",
+      path: "rgba(255,255,255,0.55)", num: "#ffffff", bubAlpha: 0.9, bubSoft: "#616b60", onTag: "#000000"
+    },
+    lime: {
+      bg: "#0e130c", grid: "#1c2418", up: "#dfe5da", down: "#6d7768", upBody: "#dfe5da", downBody: "#6d7768",
+      blue1: "#5f9a00", blue2: "#477306", blue3: "#304d09", gray3: "#2f352f", gray2: "#424a42", gray1: "#59645a",
+      white: "#eef2ea", gold: "#ffcb05", red: "#ff7d6e", lime: "#a8f000", magenta: "#ffcb05", sky: "#dfe5da", orange: "#a8f000",
+      fill: "#a8f000", fillLine: "#d2ff6e", onFill: "#0b1000", soft: "#8c978a", softLine: "#c9d1c4", onSoft: "#0b1000",
+      line: "#eef2ea", box: "rgba(168,240,0,0.16)", boxSoft: "rgba(160,170,155,0.24)", zone1: "rgba(168,240,0,0.20)", zone2: "rgba(168,240,0,0.10)",
+      level: "#8fc92a", trend: ["#a8f000", "#5f9a00", "#6d7768", "#c9d1c4"], dot: "#ffffff", label: "rgba(14,19,12,0.9)", high: "#ff7d6e",
+      sand: "#a8f000", sup: "#a0a0a0", sup1: "rgba(160,160,160,0.14)", sup2: "rgba(225,225,225,0.18)", stop: "#c4c4c4", rule: "rgba(255,255,255,0.25)", pane: "rgba(255,255,255,0.04)",
+      path: "rgba(255,255,255,0.55)", num: "#ffffff", onTag: "#000000"
+    },
+    blue: {
+      bg: "#0d1320", grid: "rgba(255,255,255,0.04)", up: "#6e96ff", down: "#a0a0a0", upBody: "#4169eb", downBody: "#5f5f5f",
+      blue1: "rgba(110,150,255,0.55)", blue2: "rgba(65,105,235,0.6)", blue3: "rgba(35,70,205,0.65)",
+      gray3: "rgba(95,95,95,0.6)", gray2: "rgba(160,160,160,0.5)", gray1: "rgba(225,225,225,0.4)",
+      white: "#ffffff", gold: "#f5c542", red: "#ff5050", lime: "#3ee07a", magenta: "#ff4fd8", sky: "#3cc8ff", orange: "#ff9c3c",
+      fill: "#4169eb", fillLine: "#6e96ff", onFill: "#ffffff", soft: "#a0a0a0", softLine: "#d0d0d0", onSoft: "#0d1320",
+      line: "#1e90ff", box: "rgba(65,105,235,0.28)", boxSoft: "rgba(160,160,160,0.28)", zone1: "rgba(110,150,255,0.22)", zone2: "rgba(65,105,235,0.16)",
+      level: "#6e96ff", trend: ["#6e96ff", "#3557c8", "#7a7a7a", "#d0d0d0"], dot: "#ffffff", label: "rgba(13,19,32,0.85)", high: "#ff4500",
+      sand: "#3ee07a", sup: "#a0a0a0", sup1: "rgba(160,160,160,0.14)", sup2: "rgba(225,225,225,0.18)", stop: "#c4c4c4", rule: "rgba(255,255,255,0.25)", pane: "rgba(255,255,255,0.04)",
+      path: "rgba(255,255,255,0.55)", num: "#ffffff", onTag: "#000000"
+    }
   };
+  var C = SETS[(window.CG_SITE || {}).artColors] || SETS.royal;
 
   // deterministic random numbers so the pictures are the same on every load
   function rng(seed) {
@@ -17,12 +57,25 @@
     return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   }
 
+  // every picture uses the same price path, so visitors can compare what each indicator adds
+  var PATH = [[0, 0], [0.09, 34], [0.2, -22], [0.31, 20], [0.46, -62], [0.57, -18], [0.66, -44], [0.85, 48], [0.93, 22], [1, 36]];
+
+  function pathAt(t) {
+    for (var k = 1; k < PATH.length; k++) {
+      var a = PATH[k - 1], b = PATH[k];
+      if (t <= b[0]) {
+        var q = (t - a[0]) / (b[0] - a[0]); q = 0.5 * q + 0.25 * (1 - Math.cos(q * Math.PI));
+        return a[1] + (b[1] - a[1]) * q;
+      }
+    }
+    return PATH[PATH.length - 1][1];
+  }
+
   function series(n, seed) {
-    var r = rng(seed), bars = [], p = 100, drift = 0;
+    var r = rng(seed), bars = [], p = 100;
     for (var i = 0; i < n; i++) {
-      if (i % 22 === 0) drift = (r() - 0.5) * 0.9;
-      var o = p, c = o + drift + (r() - 0.5) * 2.4;
-      var h = Math.max(o, c) + r() * 1.2, l = Math.min(o, c) - r() * 1.2;
+      var o = p, c = 100 + pathAt(i / (n - 1)) * 0.3 + (r() - 0.5) * 4.2;
+      var h = Math.max(o, c) + 0.3 + r() * 1.8, l = Math.min(o, c) - 0.3 - r() * 1.8;
       bars.push({ o: o, h: h, l: l, c: c, v: r() });
       p = c;
     }
@@ -127,7 +180,7 @@
   }
 
   function tag(ctx, text, x, y, fg, bg, above) {
-    var g = ctx.g; g.font = "600 11px Inter, system-ui, sans-serif";
+    var g = ctx.g; g.font = '600 12px "IBM Plex Sans", system-ui, sans-serif';
     var w = g.measureText(text).width + 10, h = 17, top = above ? y - h - 6 : y + 6;
     if (bg) { g.fillStyle = bg; roundRect(g, x - w / 2, top, w, h, 4); g.fill(); }
     g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, x, top + h / 2 + 0.5);
@@ -175,7 +228,7 @@
         var k = Math.max(0, i - 4), d = ha[i].c - ha[k].c;
         return d > 1.5 ? 2 : d > 0 ? 1 : d > -1.5 ? -1 : -2;
       };
-      var cols = { "2": "#6e96ff", "1": "#3557c8", "-1": "#7a7a7a", "-2": "#d0d0d0" };
+      var cols = { "2": C.trend[0], "1": C.trend[1], "-1": C.trend[2], "-2": C.trend[3] };
       candles(ctx, ha, s, {
         color: function (b, i) { return cols[state(i)]; },
         body: function (b, i) { return cols[state(i)]; }
@@ -191,12 +244,12 @@
         if (rr() > 0.32) return;
         var buy = rr() > 0.45, size = 5 + Math.pow(rr(), 1.6) * 17;
         var p = b.l + (b.h - b.l) * (buy ? 0.25 + rr() * 0.5 : 0.25 + rr() * 0.5);
-        g.globalAlpha = 0.6; g.fillStyle = buy ? "#4169eb" : "#a0a0a0";
+        g.globalAlpha = C.bubAlpha || 0.6; g.fillStyle = buy ? C.fill : C.bubSoft || C.soft;
         g.beginPath(); g.arc(s.x(i), s.y(p), size, 0, 7); g.fill();
-        g.globalAlpha = 0.9; g.strokeStyle = buy ? "#6e96ff" : "#d0d0d0"; g.lineWidth = 1; g.stroke();
+        g.globalAlpha = 0.9; g.strokeStyle = buy ? C.fillLine : C.softLine; g.lineWidth = 1; g.stroke();
         g.globalAlpha = 1;
         if (size > 15) {
-          g.font = "700 10px Inter, system-ui, sans-serif"; g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+          g.font = '700 11px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = C.num; g.textAlign = "center"; g.textBaseline = "middle";
           g.fillText((buy ? "+" : "−") + Math.round(size * 41), s.x(i), s.y(p));
         }
       });
@@ -206,52 +259,58 @@
       var bars = series(80, 12), r = range(bars), s = scale(ctx, bars.length, r[0], r[1], 0.14, 0.14), rr = rng(5);
       ctx.g.save(); ctx.g.translate(ctx.w * 0.04, 0); ctx.g.scale(0.92, 1);
       candles(ctx, bars, s, { alpha: 0.45 });
-      var pts = swings(bars, 5);
+      var pts = swings(bars, 6.5);
       for (var i = 1; i < pts.length; i++) {
         var a = pts[i - 1], b = pts[i], up = b.p > a.p;
-        seg(ctx, s.x(a.i), s.y(a.p), s.x(b.i), s.y(b.p), up ? C.up : C.gray2.replace("0.5", "1"), 2.4);
+        seg(ctx, s.x(a.i), s.y(a.p), s.x(b.i), s.y(b.p), up ? C.fill : C.soft, 2.4);
         var d = Math.round((up ? 1 : -1) * (300 + rr() * 2200) * (rr() > 0.82 ? -0.3 : 1));
         tag(ctx, (d > 0 ? "+" : "") + (Math.abs(d) >= 1000 ? (d / 1000).toFixed(1) + "K" : d), s.x(b.i), s.y(b.p),
-            "#fff", d > 0 ? "#4169eb" : "#5f5f5f", b.hi);
+            d > 0 ? C.onFill : C.onSoft, d > 0 ? C.fill : C.soft, b.hi);
       }
       ctx.g.restore();
     },
 
     pesavento: function (ctx) {
-      var bars = series(70, 44), r = range(bars), s = scale(ctx, bars.length, r[0], r[1], 0.12, 0.12);
+      var bars = series(70, 44), r = range(bars), s = scale(ctx, bars.length, r[0], r[1], 0.14, 0.2);
       candles(ctx, bars, s, { alpha: 0.6 });
-      var pts = swings(bars, 3.2), cols = [C.magenta, C.sky, C.orange, C.lime, C.red, C.gold], labels = [".618", ".5", ".886", "1.0", "1.272", ".786"];
+      var pts = swings(bars, 6.5), cols = [C.magenta, C.sky, C.orange, C.lime, C.red, C.gold], labels = [".618", ".5", ".886", "1.0", "1.272", ".786"];
       for (var i = 2; i < pts.length; i++) {
         var a = pts[i - 2], c = pts[i], k = i % cols.length;
         var x1 = s.x(a.i), y1 = s.y(a.p), x2 = s.x(c.i), y2 = s.y(c.p);
         seg(ctx, x1, y1, x2, y2, cols[k], 1.2, [2, 3]);
-        tag(ctx, labels[k], (x1 + x2) / 2, (y1 + y2) / 2 + (c.hi ? 8 : -8), cols[k], "rgba(13,19,32,0.85)", c.hi);
+        tag(ctx, labels[k], (x1 + x2) / 2, (y1 + y2) / 2 + (c.hi ? 8 : -8), cols[k], C.label, c.hi);
       }
       for (var j = 1; j < pts.length; j++)
-        seg(ctx, s.x(pts[j - 1].i), s.y(pts[j - 1].p), s.x(pts[j].i), s.y(pts[j].p), "#1e90ff", 2.2);
+        seg(ctx, s.x(pts[j - 1].i), s.y(pts[j - 1].p), s.x(pts[j].i), s.y(pts[j].p), C.line, 2.2);
       var g = ctx.g;
       pts.forEach(function (p, n) {
         if (n < 2 || n % 2) return;
         var rad = 5 + (n % 3) * 2;
-        g.fillStyle = p.hi ? "#ff4500" : C.lime; g.beginPath(); g.arc(s.x(p.i), s.y(p.p), rad, 0, 7); g.fill();
-        tag(ctx, "x" + (2 + n % 3), s.x(p.i), s.y(p.p) + (p.hi ? -rad : rad), p.hi ? "#ff6a3c" : C.lime, null, p.hi);
+        g.fillStyle = p.hi ? C.high : C.lime; g.beginPath(); g.arc(s.x(p.i), s.y(p.p), rad, 0, 7); g.fill();
+        tag(ctx, "x" + (2 + n % 3), s.x(p.i), s.y(p.p) + (p.hi ? -rad : rad), p.hi ? C.high : C.lime, null, p.hi);
       });
     },
 
     rsilevels: function (ctx) {
       var bars = series(90, 58), r = range(bars), s = scale(ctx, bars.length, r[0], r[1], 0.1, 0.1), g = ctx.g;
+      // each level starts at a swing high or low and runs until a bar closes through it
       var lv = [
-        { i: 8, p: r[1] - (r[1] - r[0]) * 0.08, c: "#ff3c3c", w: 3, t: "4H Bear R" },
-        { i: 22, p: r[0] + (r[1] - r[0]) * 0.18, c: "#28dc5a", w: 3, t: "4H Bull S" },
-        { i: 41, p: r[0] + (r[1] - r[0]) * 0.62, c: "#ff8c3c", w: 2, t: "15m Bear R" },
-        { i: 55, p: r[0] + (r[1] - r[0]) * 0.40, c: "#3caaff", w: 2, t: "15m H Bull S", dash: true },
-        { i: 70, p: r[0] + (r[1] - r[0]) * 0.50, c: "#a0d2dc", w: 1, t: "5m Bull S" }
+        { t0: 0.85, hi: true, c: C.red, w: 3, t: "4H Bear R" }, { t0: 0.31, hi: true, c: C.gold, w: 2, t: "15m Bear R" },
+        { t0: 0.46, c: C.lime, w: 3, t: "4H Bull S" }, { t0: 0.66, c: C.level, w: 2, t: "15m H Bull S", dash: true }, { t0: 0.93, c: C.sky, w: 1.5, t: "5m Bull S" }
       ];
+      lv.forEach(function (l) {
+        var at = Math.round(l.t0 * (bars.length - 1)), k;
+        l.i = at;
+        for (k = at - 4; k <= Math.min(at + 4, bars.length - 1); k++) if (l.hi ? bars[k].h > bars[l.i].h : bars[k].l < bars[l.i].l) l.i = k;
+        l.p = l.hi ? bars[l.i].h : bars[l.i].l;
+        for (k = l.i + 1; k < bars.length && (l.hi ? bars[k].c <= l.p : bars[k].c >= l.p); k++);
+        l.end = k < bars.length ? s.x(k) : ctx.w;
+      });
       candles(ctx, bars, s, { alpha: 0.8 });
       lv.forEach(function (l) {
-        var y = s.y(l.p); seg(ctx, s.x(l.i), y, ctx.w, y, l.c, l.w, l.dash ? [7, 5] : []);
-        g.font = "600 11px Inter, system-ui, sans-serif"; g.fillStyle = l.c; g.textAlign = "right"; g.textBaseline = "bottom";
-        g.fillText(l.t, ctx.w - 8, y - 3);
+        var y = s.y(l.p); seg(ctx, s.x(l.i), y, l.end, y, l.c, l.w, l.dash ? [7, 5] : []);
+        g.font = '600 12px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = l.c; g.textAlign = "right"; g.textBaseline = "bottom";
+        if (l.hi) g.fillText(l.t, l.end - (l.end < ctx.w ? 44 : 6), y - 4); else { g.textBaseline = "top"; g.fillText(l.t, l.end - 6, y + 5); }
       });
     },
 
@@ -268,7 +327,7 @@
       var s = scale(ctx, n, lo, hi);
       ribbon(ctx, s, lay[0].up, lay[1].up, C.blue1); ribbon(ctx, s, lay[1].up, lay[2].up, C.blue2); ribbon(ctx, s, lay[2].up, lay[3].up, C.blue3);
       ribbon(ctx, s, lay[3].lo, lay[2].lo, C.gray3); ribbon(ctx, s, lay[2].lo, lay[1].lo, C.gray2); ribbon(ctx, s, lay[1].lo, lay[0].lo, C.gray1);
-      seg(ctx, 0, s.y(0), ctx.w, s.y(0), "rgba(255,255,255,0.25)", 1, [4, 4]);
+      seg(ctx, 0, s.y(0), ctx.w, s.y(0), C.rule, 1, [4, 4]);
       line(ctx, s, sig, C.gold, 1.2);
       line(ctx, s, erg, C.white, 2);
       // a divergence and a couple of tags
@@ -276,8 +335,8 @@
       for (var j = 20; j < 55; j++) if (erg[j] < erg[a] || !a) a = j;
       for (var k = 62; k < 100; k++) if (erg[k] < erg[b] || !b) b = k;
       seg(ctx, s.x(a), s.y(erg[a]), s.x(b), s.y(erg[b]), C.lime, 2);
-      tag(ctx, "Bull", s.x(b), s.y(erg[b]) + 18, "#000", C.lime, false);
-      tag(ctx, "EXH", s.x(a), s.y(erg[a]) + 18, "#000", C.gold, false);
+      tag(ctx, "Bull", s.x(b), s.y(erg[b]) + 18, C.onTag, C.lime, false);
+      tag(ctx, "EXH", s.x(a), s.y(erg[a]) + 18, C.onTag, C.gold, false);
     },
 
     quantum: function (ctx) {
@@ -286,17 +345,17 @@
                  ms1: mid - span * 0.18, ms2: mid - span * 0.32, ms3: mid - span * 0.46 };
       var s = scale(ctx, bars.length, lv.ms3 - span * 0.04, lv.mr3 + span * 0.04), g = ctx.g, x0 = s.x(8), x1 = ctx.w;
       var zone = function (a, b, c) { g.fillStyle = c; g.fillRect(x0, s.y(a), x1 - x0, s.y(b) - s.y(a)); };
-      zone(lv.mr3, lv.mr2, "rgba(110,150,255,0.22)"); zone(lv.mr2, lv.mr1, "rgba(65,105,235,0.16)");
-      zone(lv.ms1, lv.ms2, "rgba(160,160,160,0.14)"); zone(lv.ms2, lv.ms3, "rgba(225,225,225,0.18)");
+      zone(lv.mr3, lv.mr2, C.zone1); zone(lv.mr2, lv.mr1, C.zone2);
+      zone(lv.ms1, lv.ms2, C.sup1); zone(lv.ms2, lv.ms3, C.sup2);
       candles(ctx, bars, s, { alpha: 0.8 });
-      [["MR3", lv.mr3, C.up], ["MR2", lv.mr2, C.up], ["MR1", lv.mr1, C.up],
-       ["MS1", lv.ms1, "#a0a0a0"], ["MS2", lv.ms2, "#a0a0a0"], ["MS3", lv.ms3, "#a0a0a0"]].forEach(function (l) {
+      [["MR3", lv.mr3, C.level], ["MR2", lv.mr2, C.level], ["MR1", lv.mr1, C.level],
+       ["MS1", lv.ms1, C.sup], ["MS2", lv.ms2, C.sup], ["MS3", lv.ms3, C.sup]].forEach(function (l) {
         var y = s.y(l[1]); seg(ctx, x0, y, x1, y, l[2], 1.4);
-        g.font = "600 11px Inter, system-ui, sans-serif"; g.fillStyle = l[2]; g.textAlign = "right"; g.textBaseline = "bottom";
-        g.fillText(l[0], ctx.w - 8, y - 3);
+        g.font = '600 12px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = l[2]; g.textAlign = "right"; g.textBaseline = "bottom";
+        g.strokeStyle = C.bg; g.lineWidth = 4; g.lineJoin = "round"; g.strokeText(l[0], ctx.w - 8, y - 3); g.fillText(l[0], ctx.w - 8, y - 3);
       });
-      var ys = s.y(mid); seg(ctx, x0, ys, x1, ys, "#9be22d", 2.6);
-      g.font = "700 11px Inter, system-ui, sans-serif"; g.fillStyle = "#9be22d"; g.textAlign = "right"; g.textBaseline = "bottom";
+      var ys = s.y(mid); seg(ctx, x0, ys, x1, ys, C.sand, 2.6);
+      g.font = '700 12px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = C.lime; g.textAlign = "right"; g.textBaseline = "bottom";
       g.fillText("SAND", ctx.w - 8, ys - 3);
     },
 
@@ -314,15 +373,15 @@
         var en = raw[at].c, st = en - dir * risk, last = en + dir * step * 4, end = at + 1;
         while (end < raw.length - 1 && dir * ((dir > 0 ? raw[end].h : raw[end].l) - last) < 0) end++;
         var x1 = s.x(at), x2 = s.x(end), box = function (a, b, col) { g.fillStyle = col; g.fillRect(x1, Math.min(s.y(a), s.y(b)), x2 - x1, Math.abs(s.y(a) - s.y(b))); };
-        box(en, last, "rgba(65,105,235,0.28)"); box(en, st, "rgba(160,160,160,0.28)");
-        for (var k = 1; k <= 4; k++) seg(ctx, x1, s.y(en + dir * step * k), x2, s.y(en + dir * step * k), C.up, 1.2);
-        seg(ctx, x1, s.y(st), x2, s.y(st), "#c4c4c4", 1.8); seg(ctx, x1, s.y(en), x2, s.y(en), "#9be22d", 1.6);
+        box(en, last, C.box); box(en, st, C.boxSoft);
+        for (var k = 1; k <= 4; k++) seg(ctx, x1, s.y(en + dir * step * k), x2, s.y(en + dir * step * k), C.level, 1.2);
+        seg(ctx, x1, s.y(st), x2, s.y(st), C.stop, 1.8); seg(ctx, x1, s.y(en), x2, s.y(en), C.lime, 1.6);
         return function () {
-          tag(dir > 0 ? "BUY" : "SELL", x1, s.y(st) + dir * 14, "#9be22d", "#0d1320"); tag("Profit", x2, s.y(last) - dir * 14, "#4169eb", "#ffffff");
+          tag(dir > 0 ? "BUY" : "SELL", x1, s.y(st) + dir * 14, C.white, C.bg); tag("Profit", x2, s.y(last) - dir * 14, C.fill, C.onFill);
         };
       }
       function tag(t, x, y, bg, fg) {
-        g.font = "700 11px Inter, system-ui, sans-serif"; var w = g.measureText(t).width + 14;
+        g.font = '700 12px "IBM Plex Sans", system-ui, sans-serif'; var w = g.measureText(t).width + 14;
         g.fillStyle = bg; roundRect(g, x - w / 2, y - 9, w, 18, 5); g.fill();
         g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, x, y + 0.5);
       }
@@ -337,45 +396,32 @@
       var px = series(n, 21).map(function (b) { return b.c; });
       var lo = Math.min.apply(null, px), hi = Math.max.apply(null, px);
       var trades = [{ i: 9, long: true }, { i: 24, flat: true }, { i: 33, long: false }, { i: 47, flat: true }];
-      var names = ["MASTER", "FOLLOWER  ×1", "FOLLOWER  ×−1"], cols = [C.white, "#6e96ff", "#bdbdbd"];
+      var names = ["MASTER", "FOLLOWER  ×1", "FOLLOWER  ×−1"], cols = [C.white, C.fill, C.softLine];
       var xs = function (i) { return w * 0.06 + (i / (n - 1)) * w * 0.88; };
       for (var r = 0; r < rows; r++) {
         var top = gap + r * (ph + gap), ys = function (v) { return top + ph * 0.18 + (1 - (v - lo) / (hi - lo)) * ph * 0.7; };
-        g.fillStyle = "rgba(255,255,255,0.04)"; roundRect(g, w * 0.03, top, w * 0.94, ph, 10); g.fill();
-        g.font = "700 11px Inter, system-ui, sans-serif"; g.fillStyle = cols[r]; g.textAlign = "left"; g.textBaseline = "top";
+        g.fillStyle = C.pane; roundRect(g, w * 0.03, top, w * 0.94, ph, 10); g.fill();
+        g.font = '700 12px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = cols[r]; g.textAlign = "left"; g.textBaseline = "top";
         g.fillText(names[r], w * 0.05, top + 8);
-        g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 1.6; g.beginPath();
+        g.strokeStyle = C.path; g.lineWidth = 1.6; g.beginPath();
         px.forEach(function (v, i) { g[i ? "lineTo" : "moveTo"](xs(i), ys(v)); }); g.stroke();
         trades.forEach(function (t) {
           var x = xs(t.i), y = ys(px[t.i]);
-          if (t.flat) { g.fillStyle = "#ffffff"; g.fillRect(x - 4, y - 4, 8, 8); return; }
+          if (t.flat) { g.fillStyle = C.white; g.fillRect(x - 4, y - 4, 8, 8); return; }
           var up = r === 2 ? !t.long : t.long;
-          g.fillStyle = up ? "#4169eb" : "#a0a0a0"; g.beginPath();
+          g.fillStyle = up ? C.fill : C.soft; g.beginPath();
           if (up) { g.moveTo(x, y + 4); g.lineTo(x - 7, y + 16); g.lineTo(x + 7, y + 16); }
           else    { g.moveTo(x, y - 4); g.lineTo(x - 7, y - 16); g.lineTo(x + 7, y - 16); }
           g.fill();
-          if (r > 0) seg(ctx, x, top - gap, x, top + 4, "rgba(110,150,255,0.6)", 1.2, [3, 3]);
+          if (r > 0) seg(ctx, x, top - gap, x, top + 4, C.level, 1.2, [3, 3]);
         });
       }
-    },
-
-    hero: function (ctx) {
-      var bars = series(100, 7), set = bandSet(bars, 10, [4.2, 3.5, 2.8, 2.1]);
-      var r = range(bars, [set[0].up, set[0].lo]), s = scale(ctx, bars.length, r[0], r[1]), g = ctx.g, rr = rng(3);
-      drawBands(ctx, bars, s, set);
-      candles(ctx, bars, s);
-      bars.forEach(function (b, i) {
-        if (rr() > 0.16) return;
-        var buy = b.c > b.o, size = 4 + Math.pow(rr(), 1.5) * 12;
-        g.globalAlpha = 0.65; g.fillStyle = buy ? "#4169eb" : "#bdbdbd";
-        g.beginPath(); g.arc(s.x(i), s.y((b.h + b.l) / 2), size, 0, 7); g.fill(); g.globalAlpha = 1;
-      });
     }
   };
 
   function draw(canvas) {
     var fn = ART[canvas.getAttribute("data-art")];
-    if (!fn) return;
+    if (!fn || !canvas.clientWidth) return;   // hidden pictures are drawn when they are shown
     fn(setup(canvas));
   }
 
@@ -384,7 +430,8 @@
     for (var i = 0; i < list.length; i++) draw(list[i]);
   }
 
-  window.CGArt = { drawAll: drawAll };
+  window.CGArt = { draw: draw, drawAll: drawAll };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
   var t;
   window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(drawAll, 120); });
 })();
