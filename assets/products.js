@@ -44,6 +44,28 @@ window.CG_PLATFORMS = {
 
 window.CG_PRODUCTS = [
   {
+    id: "autotune",
+    name: "CrazyGood AutoTune",
+    art: "autotune",
+    price: "$129",
+    payhip: "298hv",         // https://payhip.com/b/298hv
+    image: "",
+    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower", "webull"],
+    webull: "On Webull it is an indicator: it draws the signals, stop, take profits, position size and backtest results, but doesn't place orders or send alerts. Automatic mode searches again when the chart reloads, so past trades can change.",
+    short: "Buy and sell signals with the stop, take profits and position size worked out, tuned to your chart.",
+    summary: "Buy and sell signals with the stop, up to four take profits and the position size already worked out, plus an automatic search that tunes the settings to your chart.",
+    features: [
+      "Five signal engines: EMA Cross, SuperTrend, UT Bot, Breakout and RSI Reversal",
+      "Automatic mode tests setting combinations on recent candles and uses the best one; Manual mode keeps them fixed",
+      "Stop and 1 to 4 take profits drawn on the chart, with an optional move to break-even",
+      "Position size from your account balance and the risk you choose",
+      "Dashboard with net profit, win rate, profit factor and drawdown of the backtest",
+      "Simple 0 to 10 sliders for style, filter, win size and risk",
+      "Blue / Gray, Ocean and Mono color palettes"
+    ],
+    note: "Automatic mode picks settings that worked best on past candles, so its backtest looks better than live trading is likely to be. On NinjaTrader it is a strategy that sends orders to the account you enable it on. On Quantower auto trading is off until you turn it on. The thinkorswim version can't place live orders, and its automatic mode tests 9 presets instead of the full search. Test on a simulation account first."
+  },
+  {
     id: "bands",
     name: "CrazyGood Bands",
     art: "bands",
@@ -178,28 +200,6 @@ window.CG_PRODUCTS = [
       "Optional debug readout of the fast and slow values"
     ],
     note: ""
-  },
-  {
-    id: "autotune",
-    name: "CrazyGood AutoTune",
-    art: "autotune",
-    price: "$129",
-    payhip: "298hv",         // https://payhip.com/b/298hv
-    image: "",
-    platforms: ["tradingview", "ninjatrader", "thinkorswim", "quantower", "webull"],
-    webull: "On Webull it is an indicator: it draws the signals, stop, take profits, position size and backtest results, but doesn't place orders or send alerts. Automatic mode searches again when the chart reloads, so past trades can change.",
-    short: "Buy and sell signals with the stop, take profits and position size worked out, tuned to your chart.",
-    summary: "Buy and sell signals with the stop, up to four take profits and the position size already worked out, plus an automatic search that tunes the settings to your chart.",
-    features: [
-      "Five signal engines: EMA Cross, SuperTrend, UT Bot, Breakout and RSI Reversal",
-      "Automatic mode tests setting combinations on recent candles and uses the best one; Manual mode keeps them fixed",
-      "Stop and 1 to 4 take profits drawn on the chart, with an optional move to break-even",
-      "Position size from your account balance and the risk you choose",
-      "Dashboard with net profit, win rate, profit factor and drawdown of the backtest",
-      "Simple 0 to 10 sliders for style, filter, win size and risk",
-      "Blue / Gray, Ocean and Mono color palettes"
-    ],
-    note: "Automatic mode picks settings that worked best on past candles, so its backtest looks better than live trading is likely to be. On NinjaTrader it is a strategy that sends orders to the account you enable it on. On Quantower auto trading is off until you turn it on. The thinkorswim version can't place live orders, and its automatic mode tests 9 presets instead of the full search. Test on a simulation account first."
   },
   {
     id: "volume-zones",
