@@ -116,9 +116,9 @@
           '<p class="faint">Webull buys calls (for a long) or puts (for a short): the alert\'s own option if it names one, otherwise your pick below. NinjaTrader takes the other side in MES / MNQ / M2K, offsetting part of their move.</p>' +
           '<label>Insurance strength <input data-i="strength_pct" type="number" min="5" max="200" step="5" value="' + esc(v.strength_pct) + '" style="width:5em"> %</label>' +
           '<span class="faint"> 100% = delta neutral at entry; 25–50% keeps most of the upside.</span><br>' +
-          '<label>Sizing <select data-i="size_mode">' + opt("fit", "fit the options to whole futures contracts (exact %)", v.size_mode) +
-            opt("keep", "keep my options size and round the futures", v.size_mode) + "</select></label> " +
-          '<label class="faint">my options size <input data-i="option_qty" type="number" min="1" max="50" step="1" value="' + esc(v.option_qty) + '" style="width:4em"></label>' +
+          '<label>Sizing <select data-i="size_mode">' + opt("fit", "match the hedge exactly (options count varies)", v.size_mode) +
+            opt("keep", "always buy a set number of options (hedge rounds)", v.size_mode) + "</select></label> " +
+          '<label id="sg-optqty"' + (v.size_mode === "keep" ? "" : " hidden") + '>options to buy <input data-i="option_qty" type="number" min="1" max="50" step="1" value="' + esc(v.option_qty) + '" style="width:4em"></label>' +
           "<h4>Futures trade + options</h4>" +
           '<p class="faint">NinjaTrader takes the futures trade (your usual size). Webull buys opposite options (puts under a long, calls under a short), sized one of two ways:</p>' +
           '<label><input type="radio" name="sg-fs" data-i="fut_sizing_eval" value="eval"' + (v.fut_sizing === "eval" ? " checked" : "") + '> <b>Eval insurance</b>: if the futures lose </label>' +
@@ -137,6 +137,9 @@
           '<label>Most options per trade <input data-i="max_options" type="number" min="1" max="50" step="1" value="' + esc(v.max_options) + '" style="width:4em"></label>' +
           '<p><button class="btn btn-primary" data-act="ins-save" type="button">Save</button> <span class="jr-msg" id="sg-ins-msg"></span></p>' +
           '<p class="faint">The options side has no stop, and the futures keep a futures alert\'s stop only when you take its own contract. Trim ½ / Close act on both.</p>';
+        ins.querySelector('[data-i="size_mode"]').addEventListener("change", function (e) {
+          ins.querySelector("#sg-optqty").hidden = e.target.value !== "keep";
+        });
         ins.querySelector('[data-act="ins-save"]').addEventListener("click", function () {
           var g = function (k) { return ins.querySelector('[data-i="' + k + '"]').value; }, msg = ins.querySelector("#sg-ins-msg");
           var row = { user_id: uid, strength_pct: +g("strength_pct"), size_mode: g("size_mode"), option_qty: Math.min(50, Math.max(1, parseInt(g("option_qty"), 10) || 1)),
