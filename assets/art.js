@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  // Three color sets: "lime" matches the site, "zones" is the Quantum Pivots blue / gray on a light chart,
+  // Four color sets: "royal" matches the site (royal blue and gray with lime highlights), "lime" has no blue, "zones" is the Quantum Pivots blue / gray on a light chart,
   // "blue" is the indicators' own default blue / gray on a dark chart.
   // Pick one with artColors in products.js.
   var SETS = {
@@ -16,6 +16,16 @@
       level: "#4169eb", trend: ["#2346cd", "#8ba7f7", "#a0a0a0", "#5f5f5f"], dot: "#0d1320", label: "rgba(255,255,255,0.92)", high: "#d33a2c",
       sand: "#9be22d", sup: "#8a8a8a", sup1: "#f1f1f1", sup2: "#e4e4e4", stop: "#8a8a8a", rule: "rgba(13,19,32,0.25)", pane: "rgba(65,105,235,0.06)",
       path: "rgba(13,19,32,0.55)", num: "#ffffff", onTag: "#ffffff", bubAlpha: 0.88, bubSoft: "#6f6f6f"
+    },
+    royal: {
+      bg: "#0e130c", grid: "#1c2418", up: "#dfe5da", down: "#6d7768", upBody: "#dfe5da", downBody: "#6d7768",
+      blue1: "#4169eb", blue2: "#3050b8", blue3: "#203780", gray3: "#2f352f", gray2: "#424a42", gray1: "#59645a",
+      white: "#eef2ea", gold: "#ffcb05", red: "#ff7d6e", lime: "#a8f000", magenta: "#ffcb05", sky: "#dfe5da", orange: "#6e96ff",
+      fill: "#4169eb", fillLine: "#8fadff", onFill: "#ffffff", soft: "#8c978a", softLine: "#c9d1c4", onSoft: "#0b1000",
+      line: "#eef2ea", box: "rgba(65,105,235,0.42)", boxSoft: "rgba(160,170,155,0.24)", zone1: "#2c489f", zone2: "#1e3273",
+      level: "#6e96ff", trend: ["#4169eb", "#8fadff", "#6d7768", "#c9d1c4"], dot: "#ffffff", label: "rgba(14,19,12,0.9)", high: "#ff7d6e",
+      sand: "#a8f000", sup: "#a0a0a0", sup1: "rgba(160,160,160,0.14)", sup2: "rgba(225,225,225,0.18)", stop: "#c4c4c4", rule: "rgba(255,255,255,0.25)", pane: "rgba(255,255,255,0.04)",
+      path: "rgba(255,255,255,0.55)", num: "#ffffff", bubAlpha: 0.9, bubSoft: "#616b60", onTag: "#000000"
     },
     lime: {
       bg: "#0e130c", grid: "#1c2418", up: "#dfe5da", down: "#6d7768", upBody: "#dfe5da", downBody: "#6d7768",
@@ -39,7 +49,7 @@
       path: "rgba(255,255,255,0.55)", num: "#ffffff", onTag: "#000000"
     }
   };
-  var C = SETS[(window.CG_SITE || {}).artColors] || SETS.lime;
+  var C = SETS[(window.CG_SITE || {}).artColors] || SETS.royal;
 
   // deterministic random numbers so the pictures are the same on every load
   function rng(seed) {

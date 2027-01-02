@@ -18,6 +18,8 @@
   --on-accent: #0b1000;
   --accent-soft: rgba(168, 240, 0, 0.12);
   --accent-line: rgba(168, 240, 0, 0.4);
+  --blue: #4169eb;      /* royal blue from the Quantum Pivots resistance zones */
+  --on-blue: #ffffff;
   --gray-2: #dfe5da;
   --radius: 0;
   --max: 1440px;
@@ -93,9 +95,9 @@ img { max-width: 100%; height: auto; display: block; }
   font: 600 19px/1.2 var(--display); text-align: left; cursor: pointer;
 }
 .board-row:hover { background: var(--line); text-decoration: none; }
-.board-row[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.board-row[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
 .board-row:focus-visible { outline-offset: -5px; }
-.board-row[aria-pressed="true"]:focus-visible { outline-color: var(--bg); }
+.board-row[aria-pressed="true"]:focus-visible { outline-color: var(--on-blue); }
 .board-row.is-bundle { flex-grow: 1; border-bottom: 0; color: var(--accent); font-weight: 700; }
 .board-view { display: flex; flex-direction: column; min-width: 0; border-left: 1px solid var(--line); }
 .board-panel { flex-grow: 1; display: flex; flex-direction: column; }
@@ -129,6 +131,11 @@ img { max-width: 100%; height: auto; display: block; }
 .offer-bundle .btn-primary { background: var(--on-accent); color: var(--text); }
 .offer-bundle .btn-primary:hover { background: #26330a; }
 .offer-bundle :focus-visible { outline-color: var(--on-accent); }
+.offer-guide { background: var(--blue); color: var(--on-blue); }
+.offer-guide p { color: inherit; }
+.offer-guide .btn { background: var(--on-blue); border-color: var(--on-blue); color: var(--bg); }
+.offer-guide .btn:hover { background: #dbe5ff; border-color: #dbe5ff; color: var(--bg); }
+.offer-guide :focus-visible { outline-color: var(--on-blue); }
 
 @media (max-width: 960px) {
   /* the list becomes a strip above the chart, so a tap always shows its result */
@@ -197,7 +204,7 @@ section.alt { background: var(--bg-2); border-top: 1px solid var(--line); border
 .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
 .step .num {
   width: 34px; height: 34px; display: grid; place-items: center;
-  background: var(--accent-soft); color: var(--accent); font-weight: 700; margin-bottom: 14px;
+  background: var(--blue); color: var(--on-blue); font-weight: 700; margin-bottom: 14px;
 }
 .step h3 { margin: 0 0 6px; font-size: 18px; }
 .step p { margin: 0; color: var(--muted); font-size: 15px; }
@@ -277,7 +284,7 @@ section.alt { background: var(--bg-2); border-top: 1px solid var(--line); border
 .guide-cover { display: flex; justify-content: center; }
 .book {
   width: 100%; max-width: 340px; aspect-ratio: 8.5 / 11; display: flex; flex-direction: column;
-  background: var(--panel); border: 1px solid var(--line); border-left: 10px solid var(--accent); padding: 26px 24px 20px;
+  background: var(--panel); border: 1px solid var(--line); border-left: 10px solid var(--blue); padding: 26px 24px 20px;
   transform: perspective(1200px) rotateY(-8deg);
 }
 .book-top img { height: 36px; width: auto; margin-bottom: 26px; }
@@ -299,7 +306,7 @@ section.alt { background: var(--bg-2); border-top: 1px solid var(--line); border
 }
 .toc li::before {
   content: counter(part); position: absolute; left: 16px; top: 16px; width: 30px; height: 30px;
-  display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px;
+  display: grid; place-items: center; background: var(--blue); color: var(--on-blue); font-weight: 700; font-size: 14px;
 }
 .toc strong { display: block; margin-bottom: 4px; }
 .toc span { color: var(--muted); font-size: 14px; }
