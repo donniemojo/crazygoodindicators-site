@@ -142,7 +142,7 @@
       '<section class="product-hero"><div class="wrap">' +
       '<div class="crumbs"><a href="index.html#indicators">Indicators</a> / ' + esc(p.name) + "</div>" +
       '<div class="product-layout"><div class="product-art">' + art(p, true) +
-      (!p.image && !p.free && SITE.artColors !== "blue" ? '<p class="art-note">Illustration in our site colors. The default colors on your chart are different.</p>' : "") + "</div>" +
+      (!p.image && !p.free && SITE.artColors === "lime" ? '<p class="art-note">Illustration in our site colors. The default colors on your chart are different.</p>' : "") + "</div>" +
       '<div class="product-info"><h1>' + esc(p.name) + '</h1><p class="summary">' + esc(p.summary) + "</p>" +
       badges(p) +
       '<div class="buybox" style="margin-top:22px">' + (p.price ? '<span class="price">' + esc(p.price) + "</span>" : "") +

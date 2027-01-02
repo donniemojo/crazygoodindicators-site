@@ -18,7 +18,7 @@
 
 window.CG_SITE = {
   brand: "Crazy Good Indicators",
-  artColors: "lime",         // chart pictures: "lime" matches the site, "blue" matches the indicators' default blue / gray
+  artColors: "zones",        // chart pictures: "zones" (light, Quantum Pivots blue / gray), "lime" (dark) or "blue" (dark, the indicators' default colors)
   supportEmail: "",          // e.g. "support@yourdomain.com" — shown in the footer when set
   freeGuide: {               // free PDF lead magnet (free-guide.html); a $0 Payhip product collects the email
     payhip: "7WsnK"          // from https://payhip.com/b/7WsnK — set to "" to show "Coming soon" instead

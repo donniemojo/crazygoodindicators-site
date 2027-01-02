@@ -3,16 +3,29 @@
 (function () {
   "use strict";
 
-  // Two color sets: "lime" matches the site, "blue" matches the indicators' own default blue / gray.
+  // Three color sets: "zones" matches the site (the Quantum Pivots blue / gray zones on a light chart),
+  // "lime" is black and lime, "blue" is the indicators' own default blue / gray on a dark chart.
   // Pick one with artColors in products.js.
   var SETS = {
+    zones: {
+      bg: "#ffffff", grid: "#e9edf8", up: "#2a3350", down: "#a3a9b8", upBody: "#2a3350", downBody: "#a3a9b8",
+      blue1: "#b9cbff", blue2: "#8ba7f7", blue3: "#6585ee", gray3: "#a0a0a0", gray2: "#bdbdbd", gray1: "#d9d9d9",
+      white: "#0d1320", gold: "#a86a00", red: "#d33a2c", lime: "#4f8500", magenta: "#b3267f", sky: "#55607d", orange: "#2346cd",
+      fill: "#4169eb", fillLine: "#2346cd", onFill: "#ffffff", soft: "#8f8f8f", softLine: "#6f6f6f", onSoft: "#0d1320",
+      line: "#2346cd", box: "rgba(65,105,235,0.18)", boxSoft: "rgba(160,160,160,0.25)", zone1: "#dbe5ff", zone2: "#e3e9fc",
+      level: "#4169eb", trend: ["#2346cd", "#8ba7f7", "#a0a0a0", "#5f5f5f"], dot: "#0d1320", label: "rgba(255,255,255,0.92)", high: "#d33a2c",
+      sand: "#9be22d", sup: "#8a8a8a", sup1: "#f1f1f1", sup2: "#e4e4e4", stop: "#8a8a8a", rule: "rgba(13,19,32,0.25)", pane: "rgba(65,105,235,0.06)",
+      path: "rgba(13,19,32,0.55)", num: "#ffffff", onTag: "#ffffff", bubAlpha: 0.88, bubSoft: "#6f6f6f"
+    },
     lime: {
       bg: "#0e130c", grid: "#1c2418", up: "#dfe5da", down: "#6d7768", upBody: "#dfe5da", downBody: "#6d7768",
       blue1: "#5f9a00", blue2: "#477306", blue3: "#304d09", gray3: "#2f352f", gray2: "#424a42", gray1: "#59645a",
       white: "#eef2ea", gold: "#ffcb05", red: "#ff7d6e", lime: "#a8f000", magenta: "#ffcb05", sky: "#dfe5da", orange: "#a8f000",
       fill: "#a8f000", fillLine: "#d2ff6e", onFill: "#0b1000", soft: "#8c978a", softLine: "#c9d1c4", onSoft: "#0b1000",
       line: "#eef2ea", box: "rgba(168,240,0,0.16)", boxSoft: "rgba(160,170,155,0.24)", zone1: "rgba(168,240,0,0.20)", zone2: "rgba(168,240,0,0.10)",
-      level: "#8fc92a", trend: ["#a8f000", "#5f9a00", "#6d7768", "#c9d1c4"], dot: "#ffffff", label: "rgba(14,19,12,0.9)", high: "#ff7d6e"
+      level: "#8fc92a", trend: ["#a8f000", "#5f9a00", "#6d7768", "#c9d1c4"], dot: "#ffffff", label: "rgba(14,19,12,0.9)", high: "#ff7d6e",
+      sand: "#a8f000", sup: "#a0a0a0", sup1: "rgba(160,160,160,0.14)", sup2: "rgba(225,225,225,0.18)", stop: "#c4c4c4", rule: "rgba(255,255,255,0.25)", pane: "rgba(255,255,255,0.04)",
+      path: "rgba(255,255,255,0.55)", num: "#ffffff", onTag: "#000000"
     },
     blue: {
       bg: "#0d1320", grid: "rgba(255,255,255,0.04)", up: "#6e96ff", down: "#a0a0a0", upBody: "#4169eb", downBody: "#5f5f5f",
@@ -21,10 +34,12 @@
       white: "#ffffff", gold: "#f5c542", red: "#ff5050", lime: "#3ee07a", magenta: "#ff4fd8", sky: "#3cc8ff", orange: "#ff9c3c",
       fill: "#4169eb", fillLine: "#6e96ff", onFill: "#ffffff", soft: "#a0a0a0", softLine: "#d0d0d0", onSoft: "#0d1320",
       line: "#1e90ff", box: "rgba(65,105,235,0.28)", boxSoft: "rgba(160,160,160,0.28)", zone1: "rgba(110,150,255,0.22)", zone2: "rgba(65,105,235,0.16)",
-      level: "#6e96ff", trend: ["#6e96ff", "#3557c8", "#7a7a7a", "#d0d0d0"], dot: "#ffffff", label: "rgba(13,19,32,0.85)", high: "#ff4500"
+      level: "#6e96ff", trend: ["#6e96ff", "#3557c8", "#7a7a7a", "#d0d0d0"], dot: "#ffffff", label: "rgba(13,19,32,0.85)", high: "#ff4500",
+      sand: "#3ee07a", sup: "#a0a0a0", sup1: "rgba(160,160,160,0.14)", sup2: "rgba(225,225,225,0.18)", stop: "#c4c4c4", rule: "rgba(255,255,255,0.25)", pane: "rgba(255,255,255,0.04)",
+      path: "rgba(255,255,255,0.55)", num: "#ffffff", onTag: "#000000"
     }
   };
-  var C = SETS[(window.CG_SITE || {}).artColors] || SETS.lime;
+  var C = SETS[(window.CG_SITE || {}).artColors] || SETS.zones;
 
   // deterministic random numbers so the pictures are the same on every load
   function rng(seed) {
@@ -219,12 +234,12 @@
         if (rr() > 0.32) return;
         var buy = rr() > 0.45, size = 5 + Math.pow(rr(), 1.6) * 17;
         var p = b.l + (b.h - b.l) * (buy ? 0.25 + rr() * 0.5 : 0.25 + rr() * 0.5);
-        g.globalAlpha = 0.6; g.fillStyle = buy ? C.fill : C.soft;
+        g.globalAlpha = C.bubAlpha || 0.6; g.fillStyle = buy ? C.fill : C.bubSoft || C.soft;
         g.beginPath(); g.arc(s.x(i), s.y(p), size, 0, 7); g.fill();
         g.globalAlpha = 0.9; g.strokeStyle = buy ? C.fillLine : C.softLine; g.lineWidth = 1; g.stroke();
         g.globalAlpha = 1;
         if (size > 15) {
-          g.font = '700 11px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+          g.font = '700 11px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = C.num; g.textAlign = "center"; g.textBaseline = "middle";
           g.fillText((buy ? "+" : "−") + Math.round(size * 41), s.x(i), s.y(p));
         }
       });
@@ -285,7 +300,7 @@
       lv.forEach(function (l) {
         var y = s.y(l.p); seg(ctx, s.x(l.i), y, l.end, y, l.c, l.w, l.dash ? [7, 5] : []);
         g.font = '600 12px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = l.c; g.textAlign = "right"; g.textBaseline = "bottom";
-        if (l.hi) g.fillText(l.t, l.end - 6, y - 4); else { g.textBaseline = "top"; g.fillText(l.t, l.end - 6, y + 5); }
+        if (l.hi) g.fillText(l.t, l.end - (l.end < ctx.w ? 44 : 6), y - 4); else { g.textBaseline = "top"; g.fillText(l.t, l.end - 6, y + 5); }
       });
     },
 
@@ -302,7 +317,7 @@
       var s = scale(ctx, n, lo, hi);
       ribbon(ctx, s, lay[0].up, lay[1].up, C.blue1); ribbon(ctx, s, lay[1].up, lay[2].up, C.blue2); ribbon(ctx, s, lay[2].up, lay[3].up, C.blue3);
       ribbon(ctx, s, lay[3].lo, lay[2].lo, C.gray3); ribbon(ctx, s, lay[2].lo, lay[1].lo, C.gray2); ribbon(ctx, s, lay[1].lo, lay[0].lo, C.gray1);
-      seg(ctx, 0, s.y(0), ctx.w, s.y(0), "rgba(255,255,255,0.25)", 1, [4, 4]);
+      seg(ctx, 0, s.y(0), ctx.w, s.y(0), C.rule, 1, [4, 4]);
       line(ctx, s, sig, C.gold, 1.2);
       line(ctx, s, erg, C.white, 2);
       // a divergence and a couple of tags
@@ -310,8 +325,8 @@
       for (var j = 20; j < 55; j++) if (erg[j] < erg[a] || !a) a = j;
       for (var k = 62; k < 100; k++) if (erg[k] < erg[b] || !b) b = k;
       seg(ctx, s.x(a), s.y(erg[a]), s.x(b), s.y(erg[b]), C.lime, 2);
-      tag(ctx, "Bull", s.x(b), s.y(erg[b]) + 18, "#000", C.lime, false);
-      tag(ctx, "EXH", s.x(a), s.y(erg[a]) + 18, "#000", C.gold, false);
+      tag(ctx, "Bull", s.x(b), s.y(erg[b]) + 18, C.onTag, C.lime, false);
+      tag(ctx, "EXH", s.x(a), s.y(erg[a]) + 18, C.onTag, C.gold, false);
     },
 
     quantum: function (ctx) {
@@ -321,15 +336,15 @@
       var s = scale(ctx, bars.length, lv.ms3 - span * 0.04, lv.mr3 + span * 0.04), g = ctx.g, x0 = s.x(8), x1 = ctx.w;
       var zone = function (a, b, c) { g.fillStyle = c; g.fillRect(x0, s.y(a), x1 - x0, s.y(b) - s.y(a)); };
       zone(lv.mr3, lv.mr2, C.zone1); zone(lv.mr2, lv.mr1, C.zone2);
-      zone(lv.ms1, lv.ms2, "rgba(160,160,160,0.14)"); zone(lv.ms2, lv.ms3, "rgba(225,225,225,0.18)");
+      zone(lv.ms1, lv.ms2, C.sup1); zone(lv.ms2, lv.ms3, C.sup2);
       candles(ctx, bars, s, { alpha: 0.8 });
       [["MR3", lv.mr3, C.level], ["MR2", lv.mr2, C.level], ["MR1", lv.mr1, C.level],
-       ["MS1", lv.ms1, "#a0a0a0"], ["MS2", lv.ms2, "#a0a0a0"], ["MS3", lv.ms3, "#a0a0a0"]].forEach(function (l) {
+       ["MS1", lv.ms1, C.sup], ["MS2", lv.ms2, C.sup], ["MS3", lv.ms3, C.sup]].forEach(function (l) {
         var y = s.y(l[1]); seg(ctx, x0, y, x1, y, l[2], 1.4);
         g.font = '600 12px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = l[2]; g.textAlign = "right"; g.textBaseline = "bottom";
-        g.fillText(l[0], ctx.w - 8, y - 3);
+        g.strokeStyle = C.bg; g.lineWidth = 4; g.strokeText(l[0], ctx.w - 8, y - 3); g.fillText(l[0], ctx.w - 8, y - 3);
       });
-      var ys = s.y(mid); seg(ctx, x0, ys, x1, ys, C.lime, 2.6);
+      var ys = s.y(mid); seg(ctx, x0, ys, x1, ys, C.sand, 2.6);
       g.font = '700 12px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = C.lime; g.textAlign = "right"; g.textBaseline = "bottom";
       g.fillText("SAND", ctx.w - 8, ys - 3);
     },
@@ -350,7 +365,7 @@
         var x1 = s.x(at), x2 = s.x(end), box = function (a, b, col) { g.fillStyle = col; g.fillRect(x1, Math.min(s.y(a), s.y(b)), x2 - x1, Math.abs(s.y(a) - s.y(b))); };
         box(en, last, C.box); box(en, st, C.boxSoft);
         for (var k = 1; k <= 4; k++) seg(ctx, x1, s.y(en + dir * step * k), x2, s.y(en + dir * step * k), C.level, 1.2);
-        seg(ctx, x1, s.y(st), x2, s.y(st), "#c4c4c4", 1.8); seg(ctx, x1, s.y(en), x2, s.y(en), C.lime, 1.6);
+        seg(ctx, x1, s.y(st), x2, s.y(st), C.stop, 1.8); seg(ctx, x1, s.y(en), x2, s.y(en), C.lime, 1.6);
         return function () {
           tag(dir > 0 ? "BUY" : "SELL", x1, s.y(st) + dir * 14, C.white, C.bg); tag("Profit", x2, s.y(last) - dir * 14, C.fill, C.onFill);
         };
@@ -375,14 +390,14 @@
       var xs = function (i) { return w * 0.06 + (i / (n - 1)) * w * 0.88; };
       for (var r = 0; r < rows; r++) {
         var top = gap + r * (ph + gap), ys = function (v) { return top + ph * 0.18 + (1 - (v - lo) / (hi - lo)) * ph * 0.7; };
-        g.fillStyle = "rgba(255,255,255,0.04)"; roundRect(g, w * 0.03, top, w * 0.94, ph, 10); g.fill();
+        g.fillStyle = C.pane; roundRect(g, w * 0.03, top, w * 0.94, ph, 10); g.fill();
         g.font = '700 12px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = cols[r]; g.textAlign = "left"; g.textBaseline = "top";
         g.fillText(names[r], w * 0.05, top + 8);
-        g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 1.6; g.beginPath();
+        g.strokeStyle = C.path; g.lineWidth = 1.6; g.beginPath();
         px.forEach(function (v, i) { g[i ? "lineTo" : "moveTo"](xs(i), ys(v)); }); g.stroke();
         trades.forEach(function (t) {
           var x = xs(t.i), y = ys(px[t.i]);
-          if (t.flat) { g.fillStyle = "#ffffff"; g.fillRect(x - 4, y - 4, 8, 8); return; }
+          if (t.flat) { g.fillStyle = C.white; g.fillRect(x - 4, y - 4, 8, 8); return; }
           var up = r === 2 ? !t.long : t.long;
           g.fillStyle = up ? C.fill : C.soft; g.beginPath();
           if (up) { g.moveTo(x, y + 4); g.lineTo(x - 7, y + 16); g.lineTo(x + 7, y + 16); }

@@ -13,7 +13,7 @@ Everything product-related is in **`assets/products.js`**:
 - `image` — path to a real screenshot, e.g. `"assets/img/bands.png"` (put the file in `assets/img/`).
   While it's empty the site shows a built-in illustration. (The home page board always uses the illustrations.)
 - `short` — the one-line description on the home page; without it the page uses `summary`.
-- `CG_SITE.artColors` — `"lime"` draws the illustrations in the site's colors, `"blue"` in the indicators' default blue and gray.
+- `CG_SITE.artColors` — `"zones"` draws the illustrations on a light chart in the Quantum Pivots blue and gray zone colors, `"lime"` on a dark chart in lime, `"blue"` on a dark chart in the indicators' default colors.
 - `CG_SITE.bundle` — set `price` or `payhip` to show the "Complete Collection" offer on the home page; `includes` lists the products whose prices are added up for the "one by one" figure (no `payhip` → "Coming soon" button).
 - `CG_SITE.supportEmail` — shows a Support link in the footer.
 
