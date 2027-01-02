@@ -101,35 +101,49 @@
       if (!ins.hidden) { ins.hidden = true; return; }
       ins.hidden = false; showInsurance();
     });
-    var INS_DEFAULT = { strength_pct: 50, size_mode: "fit", option_qty: 2, eval_cost: 100, max_loss: 1000, ins_expiry: "0dte", ins_strike: "atm" };
+    var INS_DEFAULT = { strength_pct: 50, size_mode: "fit", option_qty: 2, eval_cost: 100, max_loss: 1000, ins_expiry: "0dte", ins_strike: "atm",
+      delta_lo: 0.35, delta_hi: 0.40, fut_sizing: "eval", fut_strength_pct: 100, max_options: 10 };
     function showInsurance() {
       sb.from("insurance_settings").select("*").eq("user_id", uid).maybeSingle().then(function (r) {
         var v = Object.assign({}, INS_DEFAULT, r.data || {});
         var opt = function (val, label, cur) { return '<option value="' + val + '"' + (String(cur) === val ? " selected" : "") + ">" + label + "</option>"; };
         ins.innerHTML =
-          "<h3>Insurance for options alerts</h3>" +
-          '<p class="faint">On a SPY / QQQ / IWM options alert, the Discord message has two insurance buttons. Each one shows the plan ' +
+          "<h3>Insurance &amp; hedges</h3>" +
+          '<p class="faint">Every SPY / QQQ / IWM options alert and every ES / NQ / RTY (or micro) futures alert gets the same Discord menu: ' +
+          "Take the micro or mini futures, or one of the insurance buttons below. Each insurance button shows the plan " +
           "with live prices first, and nothing is placed until you tap Confirm.</p>" +
           "<h4>Options trade + futures insurance</h4>" +
-          '<p class="faint">Webull buys the alert\'s calls or puts. NinjaTrader takes the other side in MES / MNQ / M2K, offsetting part of their move.</p>' +
+          '<p class="faint">Webull buys calls (for a long) or puts (for a short): the alert\'s own option if it names one, otherwise your pick below. NinjaTrader takes the other side in MES / MNQ / M2K, offsetting part of their move.</p>' +
           '<label>Insurance strength <input data-i="strength_pct" type="number" min="5" max="200" step="5" value="' + esc(v.strength_pct) + '" style="width:5em"> %</label>' +
           '<span class="faint"> 100% = delta neutral at entry; 25–50% keeps most of the upside.</span><br>' +
           '<label>Sizing <select data-i="size_mode">' + opt("fit", "fit the options to whole futures contracts (exact %)", v.size_mode) +
             opt("keep", "keep my options size and round the futures", v.size_mode) + "</select></label> " +
-          '<label class="faint">my options size <input data-i="option_qty" type="number" min="1" max="5" step="1" value="' + esc(v.option_qty) + '" style="width:4em"></label>' +
-          "<h4>Futures trade + eval insurance</h4>" +
-          '<p class="faint">NinjaTrader takes the futures trade (your usual size). Webull buys a few opposite options, sized so that if the futures lose your max loss, the options gain enough to pay for a new eval.</p>' +
-          '<label>Eval cost $<input data-i="eval_cost" type="number" min="1" step="1" value="' + esc(v.eval_cost) + '" style="width:6em"></label> ' +
-          '<label>Futures max loss $<input data-i="max_loss" type="number" min="1" step="1" value="' + esc(v.max_loss) + '" style="width:7em"></label><br>' +
-          '<label>Insurance options <select data-i="ins_expiry">' + opt("0dte", "0DTE", v.ins_expiry) + opt("next", "next expiry", v.ins_expiry) +
+          '<label class="faint">my options size <input data-i="option_qty" type="number" min="1" max="50" step="1" value="' + esc(v.option_qty) + '" style="width:4em"></label>' +
+          "<h4>Futures trade + options</h4>" +
+          '<p class="faint">NinjaTrader takes the futures trade (your usual size). Webull buys opposite options (puts under a long, calls under a short), sized one of two ways:</p>' +
+          '<label><input type="radio" name="sg-fs" data-i="fut_sizing_eval" value="eval"' + (v.fut_sizing === "eval" ? " checked" : "") + '> <b>Eval insurance</b>: if the futures lose </label>' +
+          '<label>$<input data-i="max_loss" type="number" min="1" step="1" value="' + esc(v.max_loss) + '" style="width:6em"></label>' +
+          '<label>, the options gain $<input data-i="eval_cost" type="number" min="1" step="1" value="' + esc(v.eval_cost) + '" style="width:5em"> (the eval cost)</label><br>' +
+          '<label><input type="radio" name="sg-fs" data-i="fut_sizing_strength" value="strength"' + (v.fut_sizing === "strength" ? " checked" : "") + '> <b>Options hedge</b>: offset </label>' +
+          '<label><input data-i="fut_strength_pct" type="number" min="5" max="200" step="5" value="' + esc(v.fut_strength_pct) + '" style="width:5em"> % of the futures\' move (100% = delta neutral)</label>' +
+          "<h4>Options the journal picks</h4>" +
+          '<label>Expiry <select data-i="ins_expiry">' + opt("0dte", "0DTE", v.ins_expiry) + opt("next", "next expiry", v.ins_expiry) +
             opt("friday", "Friday", v.ins_expiry) + "</select></label> " +
-          '<select data-i="ins_strike">' + opt("atm", "at the money", v.ins_strike) + opt("otm1", "1 strike out of the money (cheaper)", v.ins_strike) + "</select>" +
+          '<label>Strike <select data-i="ins_strike">' + opt("atm", "at the money", v.ins_strike) + opt("otm1", "1 strike out of the money", v.ins_strike) +
+            opt("delta", "by target delta", v.ins_strike) + "</select></label> " +
+          '<label>delta <input data-i="delta_lo" type="number" min="0.05" max="0.95" step="0.01" value="' + esc(v.delta_lo) + '" style="width:4.5em"></label>' +
+          '<label> to <input data-i="delta_hi" type="number" min="0.05" max="0.95" step="0.01" value="' + esc(v.delta_hi) + '" style="width:4.5em"></label><br>' +
+          '<span class="faint">By target delta, the journal checks the live deltas and buys the contract closest to the middle of your range (often 3–4 strikes out at 0.35–0.40).</span><br>' +
+          '<label>Most options per trade <input data-i="max_options" type="number" min="1" max="50" step="1" value="' + esc(v.max_options) + '" style="width:4em"></label>' +
           '<p><button class="btn btn-primary" data-act="ins-save" type="button">Save</button> <span class="jr-msg" id="sg-ins-msg"></span></p>' +
-          '<p class="faint">Webull buys at most 5 options per order. Neither side gets a stop: use Trim ½ / Close, which act on both.</p>';
+          '<p class="faint">The options side has no stop, and the futures keep a futures alert\'s stop only when you take its own contract. Trim ½ / Close act on both.</p>';
         ins.querySelector('[data-act="ins-save"]').addEventListener("click", function () {
           var g = function (k) { return ins.querySelector('[data-i="' + k + '"]').value; }, msg = ins.querySelector("#sg-ins-msg");
-          var row = { user_id: uid, strength_pct: +g("strength_pct"), size_mode: g("size_mode"), option_qty: Math.min(5, Math.max(1, parseInt(g("option_qty"), 10) || 1)),
-            eval_cost: +g("eval_cost"), max_loss: +g("max_loss"), ins_expiry: g("ins_expiry"), ins_strike: g("ins_strike"), updated_at: new Date().toISOString() };
+          var row = { user_id: uid, strength_pct: +g("strength_pct"), size_mode: g("size_mode"), option_qty: Math.min(50, Math.max(1, parseInt(g("option_qty"), 10) || 1)),
+            eval_cost: +g("eval_cost"), max_loss: +g("max_loss"), ins_expiry: g("ins_expiry"), ins_strike: g("ins_strike"),
+            delta_lo: +g("delta_lo"), delta_hi: +g("delta_hi"), fut_sizing: ins.querySelector('[data-i="fut_sizing_strength"]').checked ? "strength" : "eval",
+            fut_strength_pct: +g("fut_strength_pct"), max_options: Math.min(50, Math.max(1, parseInt(g("max_options"), 10) || 10)), updated_at: new Date().toISOString() };
+          if (!(row.delta_lo > 0 && row.delta_hi < 1 && row.delta_lo <= row.delta_hi)) { msg.textContent = "Delta range: low first, both between 0.05 and 0.95"; return; }
           if (!(row.strength_pct > 0 && row.strength_pct <= 200)) { msg.textContent = "Strength: 5 to 200%"; return; }
           if (!(row.eval_cost > 0 && row.max_loss > 0)) { msg.textContent = "Eval cost and max loss must be above $0"; return; }
           sb.from("insurance_settings").upsert(row).then(function (r2) { msg.textContent = r2.error ? r2.error.message : "Saved"; });
