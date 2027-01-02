@@ -37,6 +37,10 @@
   var HEDGE_ETF = { ES: "SPY", MES: "SPY", NQ: "QQQ", MNQ: "QQQ", RTY: "IWM", M2K: "IWM" };
   // Options alerts on these ETFs can be taken as the matching futures instead (micro first).
   var FUT_OF = { SPY: ["MES", "ES"], QQQ: ["MNQ", "NQ"], IWM: ["M2K", "RTY"] };
+  // Index options alerts trade through the matching ETF's futures: SPX/XSP -> SPY, NDX/XND -> QQQ, RUT -> IWM.
+  ["SPX", "SPXW", "XSP"].forEach(function (k) { FUT_OF[k] = FUT_OF.SPY; });
+  ["NDX", "NDXP", "XND"].forEach(function (k) { FUT_OF[k] = FUT_OF.QQQ; });
+  ["RUT", "RUTW"].forEach(function (k) { FUT_OF[k] = FUT_OF.IWM; });
   function takeSide(s) { // calls = long, puts = short (flipped if the alert sells the option)
     if (assetOf(s) !== "option") return s.side;
     var bull = s.option_right === "C"; if (s.side === "short") bull = !bull;
