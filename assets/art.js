@@ -3,8 +3,8 @@
 (function () {
   "use strict";
 
-  // Three color sets: "zones" matches the site (the Quantum Pivots blue / gray zones on a light chart),
-  // "lime" is black and lime, "blue" is the indicators' own default blue / gray on a dark chart.
+  // Three color sets: "lime" matches the site, "zones" is the Quantum Pivots blue / gray on a light chart,
+  // "blue" is the indicators' own default blue / gray on a dark chart.
   // Pick one with artColors in products.js.
   var SETS = {
     zones: {
@@ -39,7 +39,7 @@
       path: "rgba(255,255,255,0.55)", num: "#ffffff", onTag: "#000000"
     }
   };
-  var C = SETS[(window.CG_SITE || {}).artColors] || SETS.zones;
+  var C = SETS[(window.CG_SITE || {}).artColors] || SETS.lime;
 
   // deterministic random numbers so the pictures are the same on every load
   function rng(seed) {
