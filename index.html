@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0e16">
+  <meta name="theme-color" content="#080b07">
   <link rel="icon" href="assets/img/favicon-64.png?v=2" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/icon-256.png?v=2">
   <meta property="og:image" content="assets/img/logo-1200.png">
-  <link rel="stylesheet" href="assets/style.css?v=14">
+  <link rel="stylesheet" href="assets/style.css?v=15">
   <title>Crazy Good Indicators · Trading indicators for TradingView, NinjaTrader, thinkorswim, Quantower and Webull</title>
   <meta name="description" content="Professional trading indicators — bands, order-flow delta, Pesavento patterns, RSI divergence levels and more — for TradingView, NinjaTrader 8, thinkorswim, Quantower and Webull. One purchase includes every version.">
   <meta property="og:title" content="Crazy Good Indicators">
@@ -15,79 +15,38 @@
 </head>
 <body data-page="home">
   <main>
-    <section class="hero">
+    <div class="board-head">
       <div class="wrap">
-        <div>
-          <div class="eyebrow">Trading indicators</div>
-          <h1>See the market <span class="accent">clearly.</span></h1>
-          <p class="lead" id="tagline"></p>
-          <div class="cta">
-            <a class="btn btn-primary" href="#indicators">Browse indicators</a>
-            <a class="btn btn-ghost" href="install.html">Install guide</a>
-          </div>
-          <div class="platform-strip">
-            <span class="chip"><span class="dot"></span>TradingView</span>
-            <span class="chip"><span class="dot"></span>NinjaTrader 8</span>
-            <span class="chip"><span class="dot"></span>thinkorswim</span>
-            <span class="chip"><span class="dot"></span>Quantower</span>
-            <a class="chip chip-new" href="#webull"><span class="dot"></span>New: Webull</a>
-          </div>
-        </div>
-        <div class="hero-art"><canvas data-art="hero" aria-label="Chart with Crazy Good Bands and Delta Bubbles"></canvas></div>
+        <h1>Pick an indicator. <span>See what it draws.</span></h1>
+        <p>One purchase covers TradingView, NinjaTrader, thinkorswim and Quantower, plus Webull where it is supported.</p>
+      </div>
+    </div>
+
+    <section id="indicators" class="board-section">
+      <div class="board" id="board"></div>
+    </section>
+
+    <section id="free">
+      <div class="wrap">
+        <h2 class="section-title">Free tools</h2>
+        <table class="free-table"><tbody id="free-list"></tbody></table>
       </div>
     </section>
 
-    <section id="webull" class="alt">
-      <div class="wrap webull-band">
-        <div>
-          <div class="eyebrow">New platform</div>
-          <h2>Now on Webull</h2>
-          <p>Six of our indicators run natively in Webull Desktop, with the same calculations as the other platforms. Buy any of these once and the Webull version comes with it, alongside all the others.</p>
-          <a class="btn btn-ghost" href="install.html#webull">How to install on Webull</a>
-        </div>
-        <div class="webull-list" id="webull-list"></div>
-      </div>
-    </section>
-
-    <section id="indicators">
-      <div class="wrap">
-        <div class="section-head">
-          <div class="eyebrow">The collection</div>
-          <h2>A full toolkit, one consistent look</h2>
-          <p>Every indicator shares the same blue and gray palette and works the same way on each platform, so you can move between charts without relearning anything.</p>
-        </div>
-        <div class="group-head" id="premium">
-          <h3>Premium indicators</h3>
-          <a href="#free">See the free tools ↓</a>
-        </div>
-        <div class="grid" id="premium-grid"></div>
-        <div class="group-head" id="free">
-          <h3>Free indicators and tools</h3>
-          <p>No cost: enter your email on Payhip and get every platform version.</p>
-        </div>
-        <div class="grid" id="free-grid"></div>
-      </div>
-    </section>
-
-    <section id="free-guide" class="alt">
-      <div class="wrap">
-        <div class="bundle guide-banner">
-          <div>
-            <div class="eyebrow">Free trading guide</div>
-            <h2>The Crazy Good Trading System</h2>
-            <p>The complete 68-page course behind these indicators: the Sling Shot and Rubber Band setups, 5-minute entries with 15-minute and 4-hour confluence, trapped-trader order flow and the risk rules that hold it together. Free PDF.</p>
-          </div>
-          <div class="buy"><a class="btn btn-primary" href="free-guide.html">Get the free guide</a></div>
+    <section class="offers">
+      <div class="pair">
+        <div class="offer offer-bundle" id="bundle-section"></div>
+        <div class="offer" id="free-guide">
+          <h2>The Crazy Good Trading System</h2>
+          <p>The complete 68-page course behind these indicators: the Sling Shot and Rubber Band setups, 5-minute entries with higher-timeframe confluence, and the risk rules that hold it together.</p>
+          <a class="btn btn-ghost" href="free-guide.html">Get the free PDF</a>
         </div>
       </div>
     </section>
 
     <section>
       <div class="wrap">
-        <div class="section-head">
-          <div class="eyebrow">How it works</div>
-          <h2>From checkout to chart in minutes</h2>
-        </div>
+        <h2 class="section-title">From checkout to chart in minutes</h2>
         <div class="steps">
           <div class="step"><div class="num">1</div><h3>Buy securely</h3><p>Checkout is handled by Payhip with card or PayPal. No account needed.</p></div>
           <div class="step"><div class="num">2</div><h3>Download instantly</h3><p>You get a download link by email straight away, with every platform version listed on the product page.</p></div>
@@ -96,14 +55,20 @@
       </div>
     </section>
 
-    <section id="bundle-section">
-      <div class="wrap" id="bundle"></div>
+    <section id="webull" class="alt">
+      <div class="wrap webull-band">
+        <div>
+          <h2>Now on Webull</h2>
+          <p>Six of our indicators run natively in Webull Desktop, with the same calculations as the other platforms. Buy any of these once and the Webull version comes with it, alongside all the others.</p>
+          <a class="btn btn-ghost" href="install.html#webull">How to install on Webull</a>
+        </div>
+        <div class="webull-list" id="webull-list"></div>
+      </div>
     </section>
 
-    <section id="faq" class="alt">
+    <section id="faq">
       <div class="wrap">
         <div class="section-head">
-          <div class="eyebrow">Questions</div>
           <h2>Frequently asked</h2>
         </div>
         <div class="faq">
@@ -119,8 +84,8 @@
       </div>
     </section>
   </main>
-  <script src="assets/products.js?v=21"></script>
-  <script src="assets/art.js?v=11"></script>
-  <script src="assets/site.js?v=16"></script>
+  <script src="assets/products.js?v=22"></script>
+  <script src="assets/art.js?v=12"></script>
+  <script src="assets/site.js?v=17"></script>
 </body>
 </html>
